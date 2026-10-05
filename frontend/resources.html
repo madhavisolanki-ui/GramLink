@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Resources - GramLink</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+
+      <div>
+        <h1>GramLink</h1>
+        <p>Connecting local resources and opportunities</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-link">
+        Dashboard
+      </a>
+
+      <button id="logoutBtn" class="logout-btn" type="button">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="resource-page">
+    <section class="resource-header">
+      <div>
+        <p class="section-label">LOCAL MARKETPLACE</p>
+
+        <h2>Find Resources</h2>
+
+        <p>
+          Search for tractors, vehicles, tankers, equipment,
+          and local workers.
+        </p>
+      </div>
+
+      <a href="add-resource.html" class="btn primary">
+        Add Resource
+      </a>
+    </section>
+
+    <section class="resource-tools">
+      <input
+        type="text"
+        id="villageSearch"
+        placeholder="Search by village"
+      />
+
+      <select id="typeFilter">
+        <option value="">All resource types</option>
+        <option value="tractor">Tractor</option>
+        <option value="tanker">Water Tanker</option>
+        <option value="vehicle">Vehicle</option>
+        <option value="labour">Labour</option>
+        <option value="equipment">Equipment</option>
+        <option value="other">Other Service</option>
+      </select>
+
+      <button id="searchBtn" class="form-btn" type="button">
+        Search
+      </button>
+    </section>
+
+    <p id="resourceMessage" class="loading-message">
+      Loading resources...
+    </p>
+
+    <section id="resourceGrid" class="resource-grid"></section>
+  </main>
+
+  <script src="js/resources.js"></script>
+</body>
+</html>

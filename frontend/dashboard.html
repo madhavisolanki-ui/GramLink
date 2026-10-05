@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Dashboard - GramLink</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">
+        🌾
+      </div>
+
+      <div>
+        <h1>GramLink</h1>
+
+        <p>
+          Connecting local resources and opportunities
+        </p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a
+        href="dashboard.html"
+        class="nav-link active"
+      >
+        Dashboard
+      </a>
+
+      <button
+        id="logoutBtn"
+        class="logout-btn"
+        type="button"
+      >
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="dashboard-hero">
+      <div>
+        <div class="badge">
+          🌱 Community resource platform
+        </div>
+
+        <h2 id="welcomeMessage">
+          Welcome to GramLink
+        </h2>
+
+        <p id="userInfo">
+          Manage resources, bookings, and local services from one place.
+        </p>
+      </div>
+
+      <div class="dashboard-hero-icon">
+        🏡
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          🚜
+        </div>
+
+        <div>
+          <span
+            class="stat-number"
+            id="resourceCount"
+          >
+            0
+          </span>
+
+          <p>
+            Available Resources
+          </p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          📋
+        </div>
+
+        <div>
+          <span
+            class="stat-number"
+            id="bookingCount"
+          >
+            0
+          </span>
+
+          <p>
+            My Bookings
+          </p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          🤝
+        </div>
+
+        <div>
+          <span class="stat-number">
+            24/7
+          </span>
+
+          <p>
+            Community Support
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <p class="section-label">
+          QUICK ACTIONS
+        </p>
+
+        <h3>
+          What would you like to do?
+        </h3>
+      </div>
+    </section>
+
+    <section class="dashboard-cards">
+      <article class="dashboard-card">
+        <div class="card-icon">
+          🔍
+        </div>
+
+        <h3>
+          Find Resources
+        </h3>
+
+        <p>
+          Search for tractors, tankers, vehicles, equipment,
+          and local workers.
+        </p>
+
+        <button
+          id="searchResourceBtn"
+          class="form-btn"
+          type="button"
+        >
+          Browse Resources
+        </button>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">
+          ➕
+        </div>
+
+        <h3>
+          Add Resource
+        </h3>
+
+        <p>
+          List your tractor, vehicle, equipment, or service
+          for the local community.
+        </p>
+
+        <button
+          id="addResourceBtn"
+          class="form-btn"
+          type="button"
+        >
+          Add Resource
+        </button>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">
+          📋
+        </div>
+
+        <h3>
+          My Bookings
+        </h3>
+
+        <p>
+          View your booking requests and track their current
+          status.
+        </p>
+
+        <button
+          id="bookingBtn"
+          class="form-btn"
+          type="button"
+        >
+          View Bookings
+        </button>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">
+          📥
+        </div>
+
+        <h3>
+          Incoming Bookings
+        </h3>
+
+        <p>
+          View and manage booking requests for your resources.
+        </p>
+
+        <button
+          id="providerBookingsBtn"
+          class="form-btn"
+          type="button"
+        >
+          Manage Bookings
+        </button>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">
+          🛠️
+        </div>
+
+        <h3>
+          My Resources
+        </h3>
+
+        <p>
+          Edit, delete, and manage your listed resources.
+        </p>
+
+        <button
+          id="myResourcesBtn"
+          class="form-btn"
+          type="button"
+        >
+          Manage Resources
+        </button>
+      </article>
+    </section>
+
+    <section class="quick-info">
+      <div>
+        <p class="section-label light">
+          GRAMLINK BENEFITS
+        </p>
+
+        <h3>
+          Everything your village needs, in one place.
+        </h3>
+      </div>
+
+      <div class="info-items">
+        <div>
+          <span>🚜</span>
+          <p>
+            Find farming equipment
+          </p>
+        </div>
+
+        <div>
+          <span>👨‍🌾</span>
+          <p>
+            Connect with local workers
+          </p>
+        </div>
+
+        <div>
+          <span>🚚</span>
+          <p>
+            Book transport services
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "http://localhost:5000";
+
+    const token = localStorage.getItem("gramlinkToken");
+    const userData = localStorage.getItem("gramlinkUser");
+
+    if (!token || !userData) {
+      window.location.href = "login.html";
+    }
+
+    let user;
+
+    try {
+      user = JSON.parse(userData);
+    } catch (error) {
+      localStorage.removeItem("gramlinkToken");
+      localStorage.removeItem("gramlinkUser");
+      localStorage.removeItem("selectedResourceId");
+
+      window.location.href = "login.html";
+    }
+
+    if (user) {
+      const formattedRole = user.role
+        ? user.role.charAt(0).toUpperCase() +
+          user.role.slice(1)
+        : "User";
+
+      const villageText =
+        user.village || "Village not added";
+
+      const districtText = user.district
+        ? ` • ${user.district}`
+        : "";
+
+      document.getElementById(
+        "welcomeMessage"
+      ).textContent = `Welcome, ${user.name}`;
+
+      document.getElementById(
+        "userInfo"
+      ).textContent =
+        `${formattedRole} • ${villageText}${districtText}`;
+    }
+
+    const loadDashboardStats = async () => {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/dashboard/summary`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.message ||
+            "Failed to load dashboard statistics"
+          );
+        }
+
+        const stats = data.stats || {};
+
+        document.getElementById(
+          "resourceCount"
+        ).textContent =
+          stats.availableResources ?? 0;
+
+        const bookingCount =
+          user.role === "provider"
+            ? stats.receivedBookings
+            : stats.myBookings;
+
+        document.getElementById(
+          "bookingCount"
+        ).textContent = bookingCount ?? 0;
+      } catch (error) {
+        console.error(
+          "Dashboard statistics error:",
+          error
+        );
+
+        document.getElementById(
+          "resourceCount"
+        ).textContent = "—";
+
+        document.getElementById(
+          "bookingCount"
+        ).textContent = "—";
+      }
+    };
+
+    document
+      .getElementById("logoutBtn")
+      .addEventListener("click", () => {
+        localStorage.removeItem("gramlinkToken");
+        localStorage.removeItem("gramlinkUser");
+        localStorage.removeItem("selectedResourceId");
+        localStorage.removeItem("editResourceId");
+
+        window.location.href = "login.html";
+      });
+
+    document
+      .getElementById("searchResourceBtn")
+      .addEventListener("click", () => {
+        window.location.href = "resources.html";
+      });
+
+    document
+      .getElementById("addResourceBtn")
+      .addEventListener("click", () => {
+        window.location.href = "add-resource.html";
+      });
+
+    document
+      .getElementById("bookingBtn")
+      .addEventListener("click", () => {
+        window.location.href = "bookings.html";
+      });
+
+    document
+      .getElementById("providerBookingsBtn")
+      .addEventListener("click", () => {
+        window.location.href = "provider-bookings.html";
+      });
+
+    document
+      .getElementById("myResourcesBtn")
+      .addEventListener("click", () => {
+        window.location.href = "my-resources.html";
+      });
+
+    loadDashboardStats();
+  </script>
+</body>
+</html>

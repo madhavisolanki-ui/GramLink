@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Provider Bookings - GramLink</title>
+
+  <link
+    rel="stylesheet"
+    href="style.css"
+  />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">
+        🌾
+      </div>
+
+      <div>
+        <h1>
+          GramLink
+        </h1>
+
+        <p>
+          Connecting local resources and opportunities
+        </p>
+      </div>
+    </div>
+
+    <nav class="nav-actions">
+      <a
+        href="dashboard.html"
+        class="nav-link"
+      >
+        Dashboard
+      </a>
+
+      <a
+        href="resources.html"
+        class="nav-link"
+      >
+        Resources
+      </a>
+
+      <button
+        id="logoutBtn"
+        class="logout-btn"
+        type="button"
+      >
+        Logout
+      </button>
+    </nav>
+  </header>
+
+  <main class="resource-page">
+    <section class="resource-header">
+      <div>
+        <p class="section-label">
+          PROVIDER PANEL
+        </p>
+
+        <h2>
+          Incoming Bookings
+        </h2>
+
+        <p>
+          Review and manage booking requests for your resources.
+        </p>
+      </div>
+
+      <button
+        id="refreshBtn"
+        class="btn primary"
+        type="button"
+      >
+        Refresh
+      </button>
+    </section>
+
+    <section class="provider-stats">
+      <article class="provider-stat-card">
+        <span class="provider-stat-icon">
+          📋
+        </span>
+
+        <div>
+          <strong id="totalBookings">
+            0
+          </strong>
+
+          <p>
+            Total Requests
+          </p>
+        </div>
+      </article>
+
+      <article class="provider-stat-card">
+        <span
+          class="provider-stat-icon pending-icon"
+        >
+          ⏳
+        </span>
+
+        <div>
+          <strong id="pendingBookings">
+            0
+          </strong>
+
+          <p>
+            Pending
+          </p>
+        </div>
+      </article>
+
+      <article class="provider-stat-card">
+        <span
+          class="provider-stat-icon accepted-icon"
+        >
+          ✅
+        </span>
+
+        <div>
+          <strong id="acceptedBookings">
+            0
+          </strong>
+
+          <p>
+            Accepted
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <div class="provider-list-header">
+      <div>
+        <p class="section-label">
+          REQUESTS
+        </p>
+
+        <h3>
+          Booking Requests
+        </h3>
+      </div>
+
+      <p
+        id="providerMessage"
+        class="loading-message"
+      >
+        Loading booking requests...
+      </p>
+    </div>
+
+    <section
+      id="providerBookingList"
+      class="resource-grid"
+    ></section>
+  </main>
+
+  <script src="js/provider-bookings.js"></script>
+</body>
+</html>

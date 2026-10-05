@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>My Resources - GramLink</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">
+        🌾
+      </div>
+
+      <div>
+        <h1>
+          GramLink
+        </h1>
+
+        <p>
+          Manage your local resources
+        </p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a
+        href="dashboard.html"
+        class="nav-link"
+      >
+        Dashboard
+      </a>
+
+      <a
+        href="resources.html"
+        class="nav-link"
+      >
+        Browse Resources
+      </a>
+
+      <a
+        href="add-resource.html"
+        class="nav-link"
+      >
+        Add Resource
+      </a>
+
+      <button
+        id="logoutBtn"
+        class="logout-btn"
+        type="button"
+      >
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="resource-page">
+    <section class="resource-header">
+      <div>
+        <p class="section-label">
+          RESOURCE MANAGEMENT
+        </p>
+
+        <h2>
+          My Resources
+        </h2>
+
+        <p>
+          Edit, delete, or manage the availability of your resources.
+        </p>
+      </div>
+
+      <a
+        href="add-resource.html"
+        class="btn primary"
+      >
+        Add New Resource
+      </a>
+    </section>
+
+    <section class="resource-summary">
+      <div class="resource-summary-card">
+        <span class="resource-summary-icon">
+          🚜
+        </span>
+
+        <div>
+          <strong id="myResourceCount">
+            0
+          </strong>
+
+          <p>
+            Total Resources
+          </p>
+        </div>
+      </div>
+
+      <div class="resource-summary-card">
+        <span class="resource-summary-icon available-summary">
+          ✅
+        </span>
+
+        <div>
+          <strong id="availableResourceCount">
+            0
+          </strong>
+
+          <p>
+            Available
+          </p>
+        </div>
+      </div>
+
+      <div class="resource-summary-card">
+        <span class="resource-summary-icon unavailable-summary">
+          ⏸️
+        </span>
+
+        <div>
+          <strong id="unavailableResourceCount">
+            0
+          </strong>
+
+          <p>
+            Unavailable
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <p
+      id="resourceMessage"
+      class="loading-message"
+    >
+      Loading your resources...
+    </p>
+
+    <section
+      id="myResourceGrid"
+      class="resource-grid"
+    ></section>
+  </main>
+
+  <script src="js/my-resources.js"></script>
+</body>
+</html>

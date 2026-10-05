@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Resource - GramLink</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+
+      <div>
+        <h1>GramLink</h1>
+        <p>Connect local resources and opportunities</p>
+      </div>
+    </div>
+
+    <a href="dashboard.html" class="nav-link">
+      Dashboard
+    </a>
+  </header>
+
+  <main class="form-container">
+    <div class="form-card">
+      <h2>Add a Resource</h2>
+      <p>List your resource for the local community.</p>
+
+      <form id="resourceForm">
+        <label for="title">Resource Title</label>
+        <input
+          type="text"
+          id="title"
+          placeholder="Example: John Deere Tractor"
+          required
+        />
+
+        <label for="type">Resource Type</label>
+        <select id="type" required>
+          <option value="">Select resource type</option>
+          <option value="tractor">Tractor</option>
+          <option value="tanker">Water Tanker</option>
+          <option value="vehicle">Vehicle</option>
+          <option value="labour">Labour</option>
+          <option value="equipment">Equipment</option>
+          <option value="other">Other Service</option>
+        </select>
+
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          rows="4"
+          placeholder="Describe your resource or service"
+          required
+        ></textarea>
+
+        <label for="price">Price</label>
+        <input
+          type="number"
+          id="price"
+          min="0"
+          placeholder="Example: 900"
+          required
+        />
+
+        <label for="priceUnit">Price Unit</label>
+        <select id="priceUnit" required>
+          <option value="hour">Per Hour</option>
+          <option value="day">Per Day</option>
+          <option value="job">Per Job</option>
+        </select>
+
+        <label for="village">Village</label>
+        <input
+          type="text"
+          id="village"
+          placeholder="Enter village name"
+          required
+        />
+
+        <label for="district">District</label>
+        <input
+          type="text"
+          id="district"
+          placeholder="Enter district name"
+        />
+
+        <label for="contactNumber">Contact Number</label>
+        <input
+          type="tel"
+          id="contactNumber"
+          maxlength="10"
+          placeholder="Enter 10-digit mobile number"
+          required
+        />
+
+        <button type="submit" class="form-btn">
+          Publish Resource
+        </button>
+      </form>
+
+      <p id="message"></p>
+    </div>
+  </main>
+
+  <script src="js/add-resource.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Bookings - GramLink</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+
+      <div>
+        <h1>GramLink</h1>
+        <p>Connecting local resources and opportunities</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-link">
+        Dashboard
+      </a>
+
+      <a href="resources.html" class="nav-link">
+        Resources
+      </a>
+
+      <button id="logoutBtn" class="logout-btn" type="button">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="resource-page">
+    <section class="resource-header">
+      <div>
+        <p class="section-label">BOOKING MANAGEMENT</p>
+
+        <h2>My Bookings</h2>
+
+        <p>
+          Submit a request and track your booking status.
+        </p>
+      </div>
+
+      <a href="resources.html" class="btn primary">
+        Find Resources
+      </a>
+    </section>
+
+    <section class="booking-form-section">
+      <div class="booking-form-card">
+        <h3>Request a Booking</h3>
+
+        <p id="selectedResourceName">
+          Loading selected resource...
+        </p>
+
+        <form id="bookingForm">
+          <label for="bookingDate">
+            Booking Date
+          </label>
+
+          <input
+            type="date"
+            id="bookingDate"
+            required
+          />
+
+          <label for="duration">
+            Duration
+          </label>
+
+          <input
+            type="number"
+            id="duration"
+            min="1"
+            placeholder="Example: 2"
+            required
+          />
+
+          <label for="durationUnit">
+            Duration Unit
+          </label>
+
+          <select id="durationUnit" required>
+            <option value="hour">Hour</option>
+            <option value="day" selected>Day</option>
+          </select>
+
+          <label for="bookingNote">
+            Message
+          </label>
+
+          <textarea
+            id="bookingNote"
+            rows="4"
+            placeholder="Add instructions for the provider"
+          ></textarea>
+
+          <button
+            type="submit"
+            class="form-btn"
+          >
+            Submit Booking Request
+          </button>
+        </form>
+
+        <p id="bookingMessage"></p>
+      </div>
+    </section>
+
+    <section class="booking-list-section">
+      <div class="section-heading">
+        <p class="section-label">BOOKING HISTORY</p>
+        <h3>Previous Booking Requests</h3>
+      </div>
+
+      <p id="bookingListMessage">
+        Loading bookings...
+      </p>
+
+      <div id="bookingList" class="resource-grid"></div>
+    </section>
+  </main>
+
+  <script src="js/bookings.js"></script>
+</body>
+</html>
