@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Profile - GramLink</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+
+      <div>
+        <h1>GramLink</h1>
+        <p>Connecting local resources and opportunities</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-link">
+        Dashboard
+      </a>
+
+      <div class="profile-menu">
+        <button
+          id="profileAvatarBtn"
+          class="profile-avatar"
+          type="button"
+          aria-label="Open account options"
+        >
+          <span id="profileInitial">U</span>
+        </button>
+
+        <div id="profileDropdown" class="profile-dropdown">
+          <div class="profile-dropdown-info">
+            <p id="dropdownUserName">User</p>
+            <p id="dropdownUserPhone">Phone not added</p>
+          </div>
+
+          <button id="dropdownProfileBtn" type="button">
+            My Profile
+          </button>
+
+          <button id="dropdownLogoutBtn" type="button">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="profile-page">
+    <section class="profile-panel" aria-labelledby="profileHeading">
+      <div class="profile-panel-heading">
+        <span class="profile-panel-icon" aria-hidden="true">
+          👤
+        </span>
+
+        <div>
+          <p class="profile-eyebrow">ACCOUNT SETTINGS</p>
+
+          <h2 id="profileHeading">My Profile</h2>
+
+          <p class="profile-subtitle">
+            View your account information and keep your details up to date.
+          </p>
+        </div>
+      </div>
+
+      <form id="profileForm" class="profile-form">
+        <div class="profile-fields">
+          <div class="profile-field">
+            <label for="name">Full Name</label>
+
+            <input
+              type="text"
+              id="name"
+              name="name"
+              autocomplete="name"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <div class="profile-field">
+            <label for="phone">Phone Number</label>
+
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              autocomplete="tel"
+              disabled
+            />
+
+            <small>
+              Your registered phone number cannot be edited here.
+            </small>
+          </div>
+
+          <div class="profile-field">
+            <label for="village">Village</label>
+
+            <input
+              type="text"
+              id="village"
+              name="village"
+              placeholder="Enter your village"
+              required
+            />
+          </div>
+
+          <div class="profile-field">
+            <label for="role">Account Role</label>
+
+            <input
+              type="text"
+              id="role"
+              name="role"
+              disabled
+            />
+
+            <small>
+              Your account role is managed by the platform.
+            </small>
+          </div>
+        </div>
+
+        <div class="profile-notice">
+          <span aria-hidden="true">🔒</span>
+
+          <p>
+            You can update your name and village. Your phone number
+            and account role are read-only.
+          </p>
+        </div>
+
+        <p
+          id="profileMessage"
+          class="profile-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <div class="profile-actions">
+          <a href="dashboard.html" class="profile-back-link">
+            Back to Dashboard
+          </a>
+
+          <button type="submit" class="profile-save-btn">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/profile.js"></script>
+</body>
+</html>

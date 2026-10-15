@@ -1,10 +1,13 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+
 const User = require("../models/User");
+const protect = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
+// Register a new user
 router.post("/register", async (req, res) => {
   try {
     const {
@@ -58,7 +61,7 @@ router.post("/register", async (req, res) => {
       }
     );
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       message: "Registration successful",
       token,
@@ -67,11 +70,14 @@ router.post("/register", async (req, res) => {
         name: user.name,
         phone: user.phone,
         role: user.role,
-        village: user.village
+        village: user.village,
+        district: user.district,
+        email: user.email,
+        skills: user.skills
       }
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Registration failed",
       error: error.message
@@ -79,6 +85,7 @@ router.post("/register", async (req, res) => {
   }
 });
 
+// Log in an existing user
 router.post("/login", async (req, res) => {
   try {
     const { phone, password } = req.body;
@@ -122,7 +129,7 @@ router.post("/login", async (req, res) => {
       }
     );
 
-    res.json({
+    return res.json({
       success: true,
       message: "Login successful",
       token,
@@ -131,13 +138,99 @@ router.post("/login", async (req, res) => {
         name: user.name,
         phone: user.phone,
         role: user.role,
-        village: user.village
+        village: user.village,
+        district: user.district,
+        email: user.email,
+        skills: user.skills
       }
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Login failed",
+      error: error.message
+    });
+  }
+});
+
+// Get the logged-in user's profile
+router.get("/profile", protect, async (req, res) => {
+  try {
+    const user = await User.findById(
+      req.user.userId
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    return res.json({
+      success: true,
+      user
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load profile",
+      error: error.message
+    });
+  }
+});
+
+// Update editable profile details
+router.put("/profile", protect, async (req, res) => {
+  try {
+    const {
+      name,
+      village,
+      district,
+      email,
+      skills
+    } = req.body;
+
+    if (!name || !village) {
+      return res.status(400).json({
+        success: false,
+        message: "Name and village are required"
+      });
+    }
+
+    const updateData = {
+      name,
+      village,
+      ...(district !== undefined && { district }),
+      ...(email !== undefined && { email }),
+      ...(skills !== undefined && { skills })
+    };
+
+    const user = await User.findByIdAndUpdate(
+      req.user.userId,
+      updateData,
+      {
+        returnDocument: "after",
+        runValidators: true
+      }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Profile updated successfully",
+      user
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
       error: error.message
     });
   }

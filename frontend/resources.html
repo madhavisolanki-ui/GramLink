@@ -2,13 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Resources - GramLink</title>
-
   <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -24,13 +19,23 @@
     </div>
 
     <div class="nav-actions">
-      <a href="dashboard.html" class="nav-link">
-        Dashboard
-      </a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
 
-      <button id="logoutBtn" class="logout-btn" type="button">
-        Logout
-      </button>
+      <div class="profile-menu">
+        <button id="profileAvatarBtn" class="profile-avatar" type="button">
+          <span id="profileInitial">U</span>
+        </button>
+
+        <div id="profileDropdown" class="profile-dropdown">
+          <div class="profile-dropdown-info">
+            <p id="dropdownUserName">User</p>
+            <p id="dropdownUserPhone">Phone not added</p>
+          </div>
+
+          <button id="dropdownProfileBtn" type="button">My Profile</button>
+          <button id="dropdownLogoutBtn" type="button">Logout</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -38,7 +43,6 @@
     <section class="resource-header">
       <div>
         <p class="section-label">LOCAL MARKETPLACE</p>
-
         <h2>Find Resources</h2>
 
         <p>
@@ -47,9 +51,7 @@
         </p>
       </div>
 
-      <a href="add-resource.html" class="btn primary">
-        Add Resource
-      </a>
+      <a href="add-resource.html" class="btn primary">Add Resource</a>
     </section>
 
     <section class="resource-tools">
@@ -69,14 +71,10 @@
         <option value="other">Other Service</option>
       </select>
 
-      <button id="searchBtn" class="form-btn" type="button">
-        Search
-      </button>
+      <button id="searchBtn" class="form-btn" type="button">Search</button>
     </section>
 
-    <p id="resourceMessage" class="loading-message">
-      Loading resources...
-    </p>
+    <p id="resourceMessage" class="loading-message">Loading resources...</p>
 
     <section id="resourceGrid" class="resource-grid"></section>
   </main>
