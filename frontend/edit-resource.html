@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0"
@@ -16,159 +15,221 @@
 <body>
   <header class="navbar">
     <div class="brand">
-      <div class="brand-logo">
-        🌾
-      </div>
+      <div class="brand-logo">🌾</div>
 
       <div>
         <h1>GramLink</h1>
-
-        <p>
-          Manage your local resources
-        </p>
+        <p>Manage your local resources</p>
       </div>
     </div>
 
     <div class="nav-actions">
-      <a
-        href="dashboard.html"
-        class="nav-link"
-      >
+      <a href="dashboard.html" class="nav-link">
         Dashboard
       </a>
 
-      <a
-        href="my-resources.html"
-        class="nav-link"
-      >
+      <a href="my-resources.html" class="nav-link">
         My Resources
       </a>
 
-      <button
-        id="logoutBtn"
-        class="logout-btn"
-        type="button"
-      >
+      <button id="logoutBtn" class="logout-btn" type="button">
         Logout
       </button>
     </div>
   </header>
 
-  <main class="form-container">
-    <div class="form-card">
-      <div class="badge">
-        🛠️ Resource management
+  <main class="resource-page">
+    <section class="resource-header">
+      <div>
+        <p class="section-label">RESOURCE MANAGEMENT</p>
+
+        <h2>Edit Resource</h2>
+
+        <p>
+          Update your listing so villagers always see
+          the correct information.
+        </p>
       </div>
 
-      <h2>
-        Edit Resource
-      </h2>
+      <a href="my-resources.html" class="btn secondary">
+        Back to My Resources
+      </a>
+    </section>
 
-      <p>
-        Update the details of your listed resource.
-      </p>
+    <section class="edit-resource-layout">
+      <div class="form-card">
+        <div class="badge">
+          🛠️ Resource details
+        </div>
 
-      <form id="editResourceForm">
-        <label for="title">
-          Resource Title
-        </label>
+        <h3>Update Resource</h3>
 
-        <input
-          type="text"
-          id="title"
-          placeholder="Example: John Deere Tractor"
-          required
-        />
+        <p id="resourceStatus">
+          Loading resource details...
+        </p>
 
-        <label for="type">
-          Resource Type
-        </label>
+        <form id="editResourceForm">
+          <div class="form-box">
+  <label for="title">Resource Title</label>
 
-        <select id="type" required>
-          <option value="tractor">Tractor</option>
-          <option value="tanker">Water Tanker</option>
-          <option value="vehicle">Vehicle</option>
-          <option value="labour">Labour</option>
-          <option value="equipment">Equipment</option>
-          <option value="other">Other Service</option>
-        </select>
+  <input
+    type="text"
+    id="title"
+    placeholder="Example: John Deere Tractor"
+    required
+  />
+</div>
 
-        <label for="description">
-          Description
-        </label>
+<div class="form-box">
+  <label for="type">Resource Type</label>
 
-        <textarea
-          id="description"
-          rows="4"
-          placeholder="Describe your resource or service"
-          required
-        ></textarea>
+  <select id="type" required>
+    <option value="tractor">Tractor</option>
+    <option value="tanker">Water Tanker</option>
+    <option value="vehicle">Vehicle</option>
+    <option value="labour">Labour</option>
+    <option value="equipment">Equipment</option>
+    <option value="other">Other Service</option>
+  </select>
+</div>
 
-        <label for="price">
-          Price
-        </label>
+<div class="form-box">
+  <label for="description">Description</label>
 
-        <input
-          type="number"
-          id="price"
-          min="0"
-          placeholder="Example: 900"
-          required
-        />
+  <textarea
+    id="description"
+    rows="4"
+    placeholder="Describe your resource or service"
+    required
+  ></textarea>
+</div>
 
-        <label for="priceUnit">
-          Price Unit
-        </label>
+<div class="form-box">
+  <label for="price">Price</label>
 
-        <select id="priceUnit" required>
-          <option value="hour">Per Hour</option>
-          <option value="day">Per Day</option>
-          <option value="job">Per Job</option>
-        </select>
+  <input
+    type="number"
+    id="price"
+    min="0"
+    placeholder="Example: 900"
+    required
+  />
+</div>
 
-        <label for="village">
-          Village
-        </label>
+<div class="form-box">
+  <label for="priceUnit">Price Unit</label>
 
-        <input
-          type="text"
-          id="village"
-          placeholder="Enter village name"
-          required
-        />
+  <select id="priceUnit" required>
+    <option value="hour">Per Hour</option>
+    <option value="day">Per Day</option>
+    <option value="job">Per Job</option>
+  </select>
+</div>
 
-        <label for="district">
-          District
-        </label>
+<div class="form-box">
+  <label for="village">Village</label>
 
-        <input
-          type="text"
-          id="district"
-          placeholder="Enter district name"
-        />
+  <input
+    type="text"
+    id="village"
+    placeholder="Enter village name"
+    required
+  />
+</div>
 
-        <label for="contactNumber">
-          Contact Number
-        </label>
+<div class="form-box">
+  <label for="district">District</label>
 
-        <input
-          type="tel"
-          id="contactNumber"
-          maxlength="10"
-          placeholder="Enter 10-digit mobile number"
-          required
-        />
+  <input
+    type="text"
+    id="district"
+    placeholder="Enter district name"
+  />
+</div>
 
-        <button
-          type="submit"
-          class="form-btn"
-        >
-          Save Changes
-        </button>
-      </form>
+<div class="form-box">
+  <label for="contactNumber">Contact Number</label>
 
-      <p id="message"></p>
-    </div>
+  <input
+    type="tel"
+    id="contactNumber"
+    maxlength="10"
+    placeholder="Enter 10-digit mobile number"
+    required
+  />
+</div>
+
+<div class="form-box checkbox-box">
+  <label class="checkbox-label">
+    <input
+      type="checkbox"
+      id="isAvailable"
+    />
+
+    This resource is currently available
+  </label>
+</div>
+
+<button type="submit" class="form-btn">
+  Save Changes
+</button>
+        </form>
+
+        <p id="message"></p>
+      </div>
+
+      <aside class="resource-preview-card">
+        <h3>Live Preview</h3>
+
+        <p class="preview-label">
+          Ye details villagers ko aise dikhengi:
+        </p>
+
+        <article class="resource-card">
+          <span id="previewType" class="badge">
+            Resource
+          </span>
+
+          <h4 id="previewTitle">
+            Resource title
+          </h4>
+
+          <p id="previewDescription">
+            Resource description will appear here.
+          </p>
+
+          <div class="resource-details">
+            <div class="resource-detail">
+              <span>💰</span>
+              <span id="previewPrice">
+                Price not set
+              </span>
+            </div>
+
+            <div class="resource-detail">
+              <span>📍</span>
+              <span id="previewLocation">
+                Location not set
+              </span>
+            </div>
+
+            <div class="resource-detail">
+              <span>📞</span>
+              <span id="previewContact">
+                Contact not set
+              </span>
+            </div>
+
+            <div class="resource-detail">
+              <span>✅</span>
+              <span id="previewAvailability">
+                Availability unknown
+              </span>
+            </div>
+          </div>
+        </article>
+      </aside>
+    </section>
   </main>
 
   <script src="js/edit-resource.js"></script>

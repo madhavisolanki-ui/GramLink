@@ -30,9 +30,27 @@ const formatType = (type) => {
   return type.charAt(0).toUpperCase() + type.slice(1);
 };
 
+const updateResourceCounts = (resources) => {
+  const total = resources.length;
+
+  const available = resources.filter(
+    (resource) => resource.isAvailable
+  ).length;
+
+  const unavailable = total - available;
+
+  document.getElementById("myResourceCount").textContent = total;
+
+  document.getElementById("availableResourceCount").textContent =
+    available;
+
+  document.getElementById("unavailableResourceCount").textContent =
+    unavailable;
+};
+
 const loadMyResources = async () => {
-  resourceMessage.textContent =
-    "Loading your resources...";
+  resourceMessage.textContent ="Loading your resources...";
+  resourceMessage.className = "loading-message";
 
   myResourceGrid.innerHTML = "";
 
@@ -53,7 +71,13 @@ const loadMyResources = async () => {
       );
     }
 
-    if (!data.resources || data.resources.length === 0) {
+    if (!Array.isArray(data.resources)) {
+      throw new Error("Invalid resource response from server");
+    }
+
+    updateResourceCounts(data.resources);
+
+    if (data.resources.length === 0) {
       resourceMessage.textContent = "";
 
       myResourceGrid.innerHTML = `
@@ -81,7 +105,7 @@ const loadMyResources = async () => {
     }
 
     resourceMessage.textContent =
-      `${data.count} resource(s) found`;
+      `${data.resources.length} resource(s) found`;
 
     resourceMessage.className = "success-message";
 

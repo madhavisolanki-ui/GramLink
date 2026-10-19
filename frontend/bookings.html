@@ -38,7 +38,7 @@
     </div>
   </header>
 
-  <main class="resource-page">
+  <main class="resource-page my-bookings-page">
     <section class="resource-header">
       <div>
         <p class="section-label">BOOKING MANAGEMENT</p>
@@ -119,17 +119,121 @@
 
     <section class="booking-list-section">
       <div class="section-heading">
-        <p class="section-label">BOOKING HISTORY</p>
-        <h3>Previous Booking Requests</h3>
+        <p class="section-label">ACTIVE BOOKINGS</p>
+        <h3>Pending and Accepted Requests</h3>
       </div>
 
-      <p id="bookingListMessage">
-        Loading bookings...
+      <p id="activeBookingsMessage">
+        Loading active bookings...
       </p>
 
-      <div id="bookingList" class="resource-grid"></div>
+      <div id="activeBookingList" class="resource-grid"></div>
+    </section>
+
+    <section class="booking-list-section">
+      <div class="section-heading">
+        <p class="section-label">PAST BOOKINGS</p>
+        <h3>Completed, Rejected and Cancelled</h3>
+      </div>
+
+      <p id="pastBookingsMessage">
+        Loading past bookings...
+      </p>
+
+      <div id="pastBookingList" class="resource-grid"></div>
     </section>
   </main>
+
+  <div id="ratingModal" class="modal hidden">
+    <div class="modal-content rating-modal">
+      <div class="rating-modal-header">
+        <h3>Rate Provider</h3>
+
+        <button
+          type="button"
+          id="closeRatingBtn"
+          class="rating-close-btn"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p id="ratingBookingInfo" class="rating-booking-info">
+        Loading booking details...
+      </p>
+
+      <form id="ratingForm">
+        <label>How was your experience?</label>
+
+        <div class="rating-options">
+          <label class="rating-option">
+            <input
+              type="radio"
+              name="rating"
+              value="5"
+              required
+            />
+            <span>⭐⭐⭐⭐⭐</span>
+            <small>Excellent</small>
+          </label>
+
+          <label class="rating-option">
+            <input
+              type="radio"
+              name="rating"
+              value="4"
+            />
+            <span>⭐⭐⭐⭐</span>
+            <small>Very Good</small>
+          </label>
+
+          <label class="rating-option">
+            <input
+              type="radio"
+              name="rating"
+              value="3"
+            />
+            <span>⭐⭐⭐</span>
+            <small>Good</small>
+          </label>
+
+          <label class="rating-option">
+            <input
+              type="radio"
+              name="rating"
+              value="2"
+            />
+            <span>⭐⭐</span>
+            <small>Poor</small>
+          </label>
+
+          <label class="rating-option">
+            <input
+              type="radio"
+              name="rating"
+              value="1"
+            />
+            <span>⭐</span>
+            <small>Very Poor</small>
+          </label>
+        </div>
+
+        <label for="reviewText">Write a review</label>
+
+        <textarea
+          id="reviewText"
+          rows="4"
+          placeholder="Share your experience with this provider"
+        ></textarea>
+
+        <button type="submit" class="form-btn">
+          Submit Review
+        </button>
+      </form>
+
+      <p id="ratingMessage"></p>
+    </div>
+  </div>
 
   <script src="js/bookings.js"></script>
 </body>

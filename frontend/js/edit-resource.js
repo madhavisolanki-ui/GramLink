@@ -12,15 +12,18 @@ const editResourceForm =
 const message =
   document.getElementById("message");
 
+const resourceStatus =
+  document.getElementById("resourceStatus");
+
 if (!token) {
   window.location.href = "login.html";
 }
 
 if (!resourceId) {
-  message.textContent =
+  resourceStatus.textContent =
     "No resource selected for editing.";
 
-  message.className = "error-message";
+  resourceStatus.className = "error-message";
 
   editResourceForm.style.display = "none";
 }
@@ -30,7 +33,79 @@ const authHeaders = {
   Authorization: `Bearer ${token}`
 };
 
+const showMessage = (element, text, className) => {
+  element.textContent = text;
+  element.className = className;
+};
+
+const updatePreview = () => {
+  const title =
+    document.getElementById("title").value.trim();
+
+  const type =
+    document.getElementById("type").value;
+
+  const description =
+    document.getElementById("description").value.trim();
+
+  const price =
+    document.getElementById("price").value;
+
+  const priceUnit =
+    document.getElementById("priceUnit").value;
+
+  const village =
+    document.getElementById("village").value.trim();
+
+  const district =
+    document.getElementById("district").value.trim();
+
+  const contactNumber =
+    document.getElementById("contactNumber").value.trim();
+
+  const isAvailable =
+    document.getElementById("isAvailable").checked;
+
+  document.getElementById("previewTitle").textContent =
+    title || "Resource title";
+
+  document.getElementById("previewType").textContent =
+    type || "Resource";
+
+  document.getElementById(
+    "previewDescription"
+  ).textContent =
+    description || "Resource description will appear here.";
+
+  document.getElementById("previewPrice").textContent =
+    price
+      ? `₹${price} / ${priceUnit}`
+      : "Price not set";
+
+  document.getElementById(
+    "previewLocation"
+  ).textContent =
+    village || district
+      ? `${village}${district ? `, ${district}` : ""}`
+      : "Location not set";
+
+  document.getElementById(
+    "previewContact"
+  ).textContent =
+    contactNumber || "Contact not set";
+
+  document.getElementById(
+    "previewAvailability"
+  ).textContent = isAvailable
+    ? "Available for booking"
+    : "Currently unavailable";
+};
+
 const loadResource = async () => {
+  if (!resourceId) {
+    return;
+  }
+
   try {
     const response = await fetch(
       `${API_URL}/api/resources/my-resources`,
@@ -81,11 +156,21 @@ const loadResource = async () => {
 
     document.getElementById("contactNumber").value =
       resource.contactNumber || "";
+
+    document.getElementById("isAvailable").checked =
+      Boolean(resource.isAvailable);
+
+    resourceStatus.textContent =
+      "Resource loaded successfully. Update the details below.";
+
+    resourceStatus.className = "success-message";
+
+    updatePreview();
   } catch (error) {
-    message.textContent =
+    resourceStatus.textContent =
       error.message || "Unable to load resource";
 
-    message.className = "error-message";
+    resourceStatus.className = "error-message";
 
     editResourceForm.style.display = "none";
   }
@@ -97,15 +182,18 @@ editResourceForm.addEventListener(
     event.preventDefault();
 
     const contactNumber =
-      document.getElementById("contactNumber")
+      document
+        .getElementById("contactNumber")
         .value
         .trim();
 
-    if (contactNumber.length !== 10) {
-      message.textContent =
-        "Contact number must contain 10 digits";
+    if (!/^\d{10}$/.test(contactNumber)) {
+      showMessage(
+        message,
+        "Contact number must contain exactly 10 digits.",
+        "error-message"
+      );
 
-      message.className = "error-message";
       return;
     }
 
@@ -139,13 +227,18 @@ editResourceForm.addEventListener(
         .value
         .trim(),
 
-      contactNumber
+      contactNumber,
+
+      isAvailable: document.getElementById(
+        "isAvailable"
+      ).checked
     };
 
-    message.textContent =
-      "Saving changes...";
-
-    message.className = "loading-message";
+    showMessage(
+      message,
+      "Saving changes...",
+      "loading-message"
+    );
 
     try {
       const response = await fetch(
@@ -165,10 +258,11 @@ editResourceForm.addEventListener(
         );
       }
 
-      message.textContent =
-        "Resource updated successfully.";
-
-      message.className = "success-message";
+      showMessage(
+        message,
+        "Resource updated successfully.",
+        "success-message"
+      );
 
       localStorage.removeItem("editResourceId");
 
@@ -176,13 +270,30 @@ editResourceForm.addEventListener(
         window.location.href = "my-resources.html";
       }, 900);
     } catch (error) {
-      message.textContent =
-        error.message || "Unable to update resource";
-
-      message.className = "error-message";
+      showMessage(
+        message,
+        error.message || "Unable to update resource",
+        "error-message"
+      );
     }
   }
 );
+
+[
+  "title",
+  "type",
+  "description",
+  "price",
+  "priceUnit",
+  "village",
+  "district",
+  "contactNumber",
+  "isAvailable"
+].forEach((fieldId) => {
+  document
+    .getElementById(fieldId)
+    .addEventListener("input", updatePreview);
+});
 
 document
   .getElementById("logoutBtn")

@@ -279,16 +279,9 @@
 
         const stats = data.stats || {};
 
-        document.getElementById("resourceCount").textContent =
-          stats.availableResources ?? 0;
+        document.getElementById("resourceCount").textContent = stats.availableResources ?? 0;
 
-        const bookingCount =
-          user.role === "provider"
-            ? stats.receivedBookings
-            : stats.myBookings;
-
-        document.getElementById("bookingCount").textContent =
-          bookingCount ?? 0;
+        document.getElementById("bookingCount").textContent = stats.myBookings ?? 0;
       } catch (error) {
         console.error("Dashboard statistics error:", error);
 

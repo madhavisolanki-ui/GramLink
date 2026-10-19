@@ -7,6 +7,7 @@ const protect = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
+// Create booking request
 router.post("/", protect, async (req, res) => {
   try {
     const {
@@ -20,7 +21,8 @@ router.post("/", protect, async (req, res) => {
     if (!resourceId || !bookingDate || !duration) {
       return res.status(400).json({
         success: false,
-        message: "Resource ID, booking date, and duration are required"
+        message:
+          "Resource ID, booking date, and duration are required"
       });
     }
 
@@ -66,7 +68,8 @@ router.post("/", protect, async (req, res) => {
     if (!resource.isAvailable) {
       return res.status(400).json({
         success: false,
-        message: "This resource is currently unavailable"
+        message:
+          "This resource is currently unavailable"
       });
     }
 
@@ -92,7 +95,8 @@ router.post("/", protect, async (req, res) => {
     if (existingBooking) {
       return res.status(409).json({
         success: false,
-        message: "You already have an active booking for this resource"
+        message:
+          "You already have an active booking for this resource"
       });
     }
 
@@ -107,7 +111,9 @@ router.post("/", protect, async (req, res) => {
       status: "pending"
     });
 
-    const savedBooking = await Booking.findById(booking._id)
+    const savedBooking = await Booking.findById(
+      booking._id
+    )
       .populate("resource")
       .populate("requester", "name phone village")
       .populate("provider", "name phone village");
@@ -128,6 +134,7 @@ router.post("/", protect, async (req, res) => {
   }
 });
 
+// Get bookings made by logged-in user
 router.get("/my-bookings", protect, async (req, res) => {
   try {
     const bookings = await Booking.find({
@@ -153,13 +160,17 @@ router.get("/my-bookings", protect, async (req, res) => {
   }
 });
 
+// Get bookings received by provider
 router.get("/received", protect, async (req, res) => {
   try {
     const bookings = await Booking.find({
       provider: req.user.userId
     })
       .populate("resource")
-      .populate("requester", "name phone village")
+      .populate(
+        "requester",
+        "name phone village district"
+      )
       .sort({ createdAt: -1 });
 
     return res.json({
@@ -178,6 +189,215 @@ router.get("/received", protect, async (req, res) => {
   }
 });
 
+// Edit own pending booking
+router.put("/:id", protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID"
+      });
+    }
+
+    const booking = await Booking.findById(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found"
+      });
+    }
+
+    if (
+      booking.requester.toString() !==
+      req.user.userId.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can edit only your own booking"
+      });
+    }
+
+    if (booking.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending bookings can be edited"
+      });
+    }
+
+    const {
+      bookingDate,
+      duration,
+      durationUnit,
+      message
+    } = req.body || {};
+
+    if (bookingDate) {
+      const parsedDate = new Date(bookingDate);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid booking date"
+        });
+      }
+
+      booking.bookingDate = parsedDate;
+    }
+
+    if (duration !== undefined) {
+      if (Number(duration) < 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Duration must be at least 1"
+        });
+      }
+
+      booking.duration = Number(duration);
+    }
+
+    if (durationUnit) {
+      booking.durationUnit = durationUnit;
+    }
+
+    if (message !== undefined) {
+      booking.message = message;
+    }
+
+    await booking.save();
+
+    const updatedBooking = await Booking.findById(
+      booking._id
+    )
+      .populate("resource")
+      .populate("provider", "name phone village");
+
+    return res.json({
+      success: true,
+      message: "Booking updated successfully",
+      booking: updatedBooking
+    });
+  } catch (error) {
+    console.error("Update booking error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update booking",
+      error: error.message
+    });
+  }
+});
+
+// Cancel own pending booking
+router.patch("/:id/cancel", protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID"
+      });
+    }
+
+    const booking = await Booking.findById(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found"
+      });
+    }
+
+    if (
+      booking.requester.toString() !==
+      req.user.userId.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can cancel only your own booking"
+      });
+    }
+
+    if (booking.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending bookings can be cancelled"
+      });
+    }
+
+    booking.status = "cancelled";
+
+    await booking.save();
+
+    return res.json({
+      success: true,
+      message: "Booking cancelled successfully",
+      booking
+    });
+  } catch (error) {
+    console.error("Cancel booking error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to cancel booking",
+      error: error.message
+    });
+  }
+});
+
+// Delete own pending booking
+router.delete("/:id", protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking ID"
+      });
+    }
+
+    const booking = await Booking.findById(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found"
+      });
+    }
+
+    if (
+      booking.requester.toString() !==
+      req.user.userId.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can delete only your own booking"
+      });
+    }
+
+    if (booking.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending bookings can be deleted"
+      });
+    }
+
+    await Booking.findByIdAndDelete(booking._id);
+
+    return res.json({
+      success: true,
+      message: "Booking deleted successfully"
+    });
+  } catch (error) {
+    console.error("Delete booking error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete booking",
+      error: error.message
+    });
+  }
+});
+
+// Provider updates booking status
 router.patch("/:id/status", protect, async (req, res) => {
   try {
     const { status } = req.body;
@@ -199,83 +419,6 @@ router.patch("/:id/status", protect, async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Invalid booking ID"
-      });
-    }
-
-    const booking = await Booking.findOne({
-      _id: req.params.id,
-      provider: req.user.userId
-    });
-
-    if (!booking) {
-      return res.status(404).json({
-        success: false,
-        message: "Booking not found"
-      });
-    }
-
-    booking.status = status;
-
-    await booking.save();
-
-    return res.json({
-      success: true,
-      message: "Booking status updated successfully",
-      booking
-    });
-  } catch (error) {
-    console.error("Update booking error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to update booking status",
-      error: error.message
-    });
-  }
-});
-
-
-
-router.get("/received", protect, async (req, res) => {
-  try {
-    const bookings = await Booking.find({
-      provider: req.user.userId
-    })
-      .populate("resource")
-      .populate("requester", "name phone village district")
-      .sort({ createdAt: -1 });
-
-    return res.json({
-      success: true,
-      count: bookings.length,
-      bookings
-    });
-  } catch (error) {
-    console.error("Fetch received bookings error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch received bookings",
-      error: error.message
-    });
-  }
-});
-
-
-router.patch("/:id/status", protect, async (req, res) => {
-  try {
-    const { status } = req.body;
-
-    const validStatuses = [
-      "accepted",
-      "rejected",
-      "completed"
-    ];
-
-    if (!validStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid booking status"
       });
     }
 
