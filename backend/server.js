@@ -8,6 +8,7 @@ const authRoutes = require("./routes/authRoutes");
 const resourceRoutes = require("./routes/resourceRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 const dashboardRoutes = require("./routes/dashboardRoutes");
 
@@ -19,6 +20,7 @@ connectDB();
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
   res.json({

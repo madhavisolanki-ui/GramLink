@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Resources - GramLink</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#166534" />
 </head>
 
 <body>
@@ -78,7 +80,22 @@
 
     <section id="resourceGrid" class="resource-grid"></section>
   </main>
-
+  
+  <script src="js/offlineDb.js"></script>
   <script src="js/resources.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => {
+          console.log("GramLink offline service worker registered");
+        })
+        .catch((error) => {
+          console.error("Service worker registration failed:", error);
+        });
+    }
+  </script>
+
 </body>
 </html>

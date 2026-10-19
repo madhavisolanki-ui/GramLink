@@ -10,10 +10,9 @@
 
   <title>Provider Bookings - GramLink</title>
 
-  <link
-    rel="stylesheet"
-    href="style.css"
-  />
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#166534" />
 </head>
 
 <body>
@@ -164,5 +163,18 @@
   </main>
 
   <script src="js/provider-bookings.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => {
+          console.log("GramLink offline service worker registered");
+        })
+        .catch((error) => {
+          console.error("Service worker registration failed:", error);
+        });
+    }
+  </script>
+
 </body>
 </html>

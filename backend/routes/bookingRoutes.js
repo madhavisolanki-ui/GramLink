@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 
 const Booking = require("../models/Booking");
 const Resource = require("../models/Resource");
+const Notification = require("../models/Notification");
 const protect = require("../middleware/authMiddleware");
 
 const router = express.Router();
@@ -109,6 +110,14 @@ router.post("/", protect, async (req, res) => {
       durationUnit: durationUnit || "day",
       message: message || "",
       status: "pending"
+    });
+
+    await Notification.create({
+      user: booking.provider,
+      title: "New Booking Request",
+      message: `${req.user.name} requested your resource "${resource.title}" for ${booking.bookingDate.toDateString()}.`,
+      type: "booking",
+      bookingId: booking._id
     });
 
     const savedBooking = await Booking.findById(
@@ -328,6 +337,18 @@ router.patch("/:id/cancel", protect, async (req, res) => {
 
     await booking.save();
 
+    const populatedBooking = await Booking.findById(
+      booking._id
+    ).populate("resource");
+
+    await Notification.create({
+      user: booking.provider,
+      title: "Booking Cancelled",
+      message: `A booking for "${populatedBooking.resource?.title || "Resource"}" was cancelled by the requester.`,
+      type: "cancel",
+      bookingId: booking._id
+    });
+
     return res.json({
       success: true,
       message: "Booking cancelled successfully",
@@ -437,6 +458,24 @@ router.patch("/:id/status", protect, async (req, res) => {
     booking.status = status;
 
     await booking.save();
+
+    const populatedBooking = await Booking.findById(
+      booking._id
+    ).populate("resource");
+
+    const statusMessages = {
+      accepted: `Your booking request for "${populatedBooking.resource?.title || "Resource"}" was accepted! 🎉`,
+      rejected: `Your booking request for "${populatedBooking.resource?.title || "Resource"}" was rejected.`,
+      completed: `Your booking for "${populatedBooking.resource?.title || "Resource"}" was marked completed.`
+    };
+
+    await Notification.create({
+      user: booking.requester,
+      title: "Booking Update",
+      message: statusMessages[status],
+      type: "status",
+      bookingId: booking._id
+    });
 
     return res.json({
       success: true,

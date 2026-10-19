@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard - GramLink</title>
   <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#166534" />
 </head>
 
 <body>
@@ -20,6 +22,27 @@
 
     <div class="nav-actions">
       <a href="dashboard.html" class="nav-link active">Dashboard</a>
+
+      <button id="installBtn" class="logout-btn" type="button" style="display: none;">
+        📲 Install App
+      </button>
+  
+      <div class="notification-menu">
+  <button id="notificationBellBtn" class="notification-bell" type="button">
+    🔔
+    <span id="notificationBadge" class="notification-badge hidden">0</span>
+  </button>
+
+  <div id="notificationDropdown" class="notification-dropdown hidden">
+    <div class="notification-dropdown-header">
+      <h4>Notifications</h4>
+      <button id="markAllReadBtn" type="button">Mark all read</button>
+    </div>
+    <div id="notificationList" class="notification-list">
+      <p class="notification-empty">No notifications yet</p>
+    </div>
+  </div>
+</div>
 
       <div class="profile-menu">
         <button id="profileAvatarBtn" class="profile-avatar" type="button">
@@ -311,6 +334,51 @@
     });
 
     loadDashboardStats();
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+
+      const installBtn = document.getElementById("installBtn");
+
+      if (installBtn) {
+        installBtn.style.display = "inline-block";
+      }
+    });
+
+    document
+      .getElementById("installBtn")
+      ?.addEventListener("click", async () => {
+        if (!deferredPrompt) {
+          return;
+        }
+
+        deferredPrompt.prompt();
+
+        const result = await deferredPrompt.userChoice;
+        console.log("Install result:", result.outcome);
+
+        deferredPrompt = null;
+        document.getElementById("installBtn").style.display = "none";
+      });
+  </script>
+
+  <script src="js/navbar-notifications.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => {
+          console.log("GramLink offline service worker registered");
+        })
+        .catch((error) => {
+          console.error("Service worker registration failed:", error);
+        });
+    }
   </script>
 </body>
 </html>

@@ -25,13 +25,8 @@ document.getElementById("dropdownUserName").textContent =
 document.getElementById("dropdownUserPhone").textContent =
   user.phone || "Phone not added";
 
-const profileAvatarBtn = document.getElementById(
-  "profileAvatarBtn"
-);
-
-const profileDropdown = document.getElementById(
-  "profileDropdown"
-);
+const profileAvatarBtn = document.getElementById("profileAvatarBtn");
+const profileDropdown = document.getElementById("profileDropdown");
 
 profileAvatarBtn.addEventListener("click", (event) => {
   event.stopPropagation();
@@ -42,22 +37,18 @@ document.addEventListener("click", () => {
   profileDropdown.classList.remove("show");
 });
 
-document
-  .getElementById("dropdownProfileBtn")
-  .addEventListener("click", () => {
-    window.location.href = "profile.html";
-  });
+document.getElementById("dropdownProfileBtn").addEventListener("click", () => {
+  window.location.href = "profile.html";
+});
 
-document
-  .getElementById("dropdownLogoutBtn")
-  .addEventListener("click", () => {
-    localStorage.removeItem("gramlinkToken");
-    localStorage.removeItem("gramlinkUser");
-    localStorage.removeItem("selectedResourceId");
-    localStorage.removeItem("editResourceId");
+document.getElementById("dropdownLogoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("gramlinkToken");
+  localStorage.removeItem("gramlinkUser");
+  localStorage.removeItem("selectedResourceId");
+  localStorage.removeItem("editResourceId");
 
-    window.location.href = "login.html";
-  });
+  window.location.href = "login.html";
+});
 
 const resourceIcons = {
   tractor: "🚜",
@@ -76,10 +67,7 @@ const getProviderRatings = async (resources) => {
   const providerIds = [
     ...new Set(
       resources
-        .map(
-          (resource) =>
-            resource.owner?._id || resource.owner
-        )
+        .map((resource) => resource.owner?._id || resource.owner)
         .filter(Boolean)
     )
   ];
@@ -102,10 +90,7 @@ const getProviderRatings = async (resources) => {
           };
         }
       } catch (error) {
-        console.error(
-          "Provider rating error:",
-          error
-        );
+        console.error("Provider rating error:", error);
       }
     })
   );
@@ -114,16 +99,10 @@ const getProviderRatings = async (resources) => {
 };
 
 const getRatingHtml = (resource, ratingsByProvider) => {
-  const providerId =
-    resource.owner?._id || resource.owner;
+  const providerId = resource.owner?._id || resource.owner;
+  const ratingData = ratingsByProvider[providerId];
 
-  const ratingData =
-    ratingsByProvider[providerId];
-
-  if (
-    !ratingData ||
-    ratingData.totalReviews === 0
-  ) {
+  if (!ratingData || ratingData.totalReviews === 0) {
     return `
       <div class="resource-detail provider-rating">
         <span>⭐</span>
@@ -149,6 +128,89 @@ const getRatingHtml = (resource, ratingsByProvider) => {
       </span>
     </div>
   `;
+};
+
+const renderResources = (resources, ratingsByProvider = {}) => {
+  resourceGrid.innerHTML = "";
+
+  resources.forEach((resource) => {
+    const card = document.createElement("article");
+    card.className = "resource-card";
+
+    const icon = resourceIcons[resource.type] || "📦";
+    const ownerName = resource.owner?.name || "Resource provider";
+
+    card.innerHTML = `
+      <div class="resource-card-top">
+        <div class="resource-type-icon">${icon}</div>
+        <span class="availability-badge">Available</span>
+      </div>
+
+      <h3>${resource.title}</h3>
+
+      <p class="resource-description">${resource.description}</p>
+
+      <div class="resource-details">
+        <div class="resource-detail">
+          <span>🏷️</span>
+          <span>
+            Type:
+            <strong>${formatType(resource.type)}</strong>
+          </span>
+        </div>
+
+        <div class="resource-detail">
+          <span>💰</span>
+          <span>
+            Price:
+            <strong>₹${resource.price}/${resource.priceUnit}</strong>
+          </span>
+        </div>
+
+        <div class="resource-detail">
+          <span>📍</span>
+          <span>
+            Location:
+            <strong>${resource.village}</strong>
+          </span>
+        </div>
+
+        <div class="resource-detail">
+          <span>👤</span>
+          <span>
+            Provider:
+            <strong>${ownerName}</strong>
+          </span>
+        </div>
+
+        ${getRatingHtml(resource, ratingsByProvider)}
+      </div>
+
+      <button
+        class="form-btn book-resource-btn"
+        data-resource-id="${resource._id}"
+        type="button"
+      >
+        Request Booking
+      </button>
+    `;
+
+    resourceGrid.appendChild(card);
+  });
+
+  document.querySelectorAll(".book-resource-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const resourceId = button.getAttribute("data-resource-id");
+
+      if (!resourceId) {
+        alert("Resource ID is missing.");
+        return;
+      }
+
+      localStorage.setItem("selectedResourceId", resourceId);
+      window.location.href = "bookings.html";
+    });
+  });
 };
 
 const loadResources = async () => {
@@ -179,9 +241,7 @@ const loadResources = async () => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data.message || "Failed to load resources"
-      );
+      throw new Error(data.message || "Failed to load resources");
     }
 
     if (!data.resources || data.resources.length === 0) {
@@ -193,107 +253,39 @@ const loadResources = async () => {
           <p>Try another village or resource type.</p>
         </div>
       `;
-
       return;
     }
 
     resourceMessage.textContent = `${data.count} resource(s) found`;
     resourceMessage.className = "success-message";
 
-    const ratingsByProvider =
-      await getProviderRatings(data.resources);
+    // Save resources for offline use
+    try {
+      await saveResourcesOffline(data.resources);
+    } catch (cacheError) {
+      console.error("Offline resource caching failed:", cacheError);
+    }
 
-    data.resources.forEach((resource) => {
-      const card = document.createElement("article");
-      card.className = "resource-card";
+    const ratingsByProvider = await getProviderRatings(data.resources);
 
-      const icon =
-        resourceIcons[resource.type] || "📦";
-
-      const ownerName =
-        resource.owner?.name || "Resource provider";
-
-      card.innerHTML = `
-        <div class="resource-card-top">
-          <div class="resource-type-icon">${icon}</div>
-
-          <span class="availability-badge">Available</span>
-        </div>
-
-        <h3>${resource.title}</h3>
-
-        <p class="resource-description">${resource.description}</p>
-
-        <div class="resource-details">
-          <div class="resource-detail">
-            <span>🏷️</span>
-            <span>
-              Type:
-              <strong>${formatType(resource.type)}</strong>
-            </span>
-          </div>
-
-          <div class="resource-detail">
-            <span>💰</span>
-            <span>
-              Price:
-              <strong>₹${resource.price}/${resource.priceUnit}</strong>
-            </span>
-          </div>
-
-          <div class="resource-detail">
-            <span>📍</span>
-            <span>
-              Location:
-              <strong>${resource.village}</strong>
-            </span>
-          </div>
-
-          <div class="resource-detail">
-            <span>👤</span>
-            <span>
-              Provider:
-              <strong>${ownerName}</strong>
-            </span>
-          </div>
-
-          ${getRatingHtml(resource, ratingsByProvider)}
-        </div>
-
-        <button
-          class="form-btn book-resource-btn"
-          data-resource-id="${resource._id}"
-          type="button"
-        >
-          Request Booking
-        </button>
-      `;
-
-      resourceGrid.appendChild(card);
-    });
-
-    document
-      .querySelectorAll(".book-resource-btn")
-      .forEach((button) => {
-        button.addEventListener("click", () => {
-          const resourceId = button.getAttribute(
-            "data-resource-id"
-          );
-
-          if (!resourceId) {
-            alert("Resource ID is missing.");
-            return;
-          }
-
-          localStorage.setItem(
-            "selectedResourceId",
-            resourceId
-          );
-
-          window.location.href = "bookings.html";
-        });
-      });
+    renderResources(data.resources, ratingsByProvider);
   } catch (error) {
+    // Offline fallback: show cached resources
+    try {
+      const offlineResources = await getResourcesOffline();
+
+      if (offlineResources.length > 0) {
+        resourceMessage.textContent =
+          "You are offline. Showing saved resources.";
+        resourceMessage.className = "warning-message";
+
+        renderResources(offlineResources);
+        return;
+      }
+    } catch (offlineError) {
+      console.error("Offline resources load failed:", offlineError);
+    }
+
     resourceMessage.textContent =
       error.message || "Unable to load resources";
     resourceMessage.className = "error-message";

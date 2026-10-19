@@ -6,38 +6,28 @@ const selectedResourceId = localStorage.getItem(
 );
 
 const bookingForm = document.getElementById("bookingForm");
-
 const bookingMessage =
   document.getElementById("bookingMessage");
-
 const selectedResourceName =
   document.getElementById("selectedResourceName");
-
 const activeBookingList = document.getElementById(
   "activeBookingList"
 );
-
 const activeBookingsMessage = document.getElementById(
   "activeBookingsMessage"
 );
-
 const pastBookingList = document.getElementById(
   "pastBookingList"
 );
-
 const pastBookingsMessage = document.getElementById(
   "pastBookingsMessage"
 );
-
 const ratingModal =
   document.getElementById("ratingModal");
-
 const ratingForm =
   document.getElementById("ratingForm");
-
 const ratingMessage =
   document.getElementById("ratingMessage");
-
 const ratingBookingInfo = document.getElementById(
   "ratingBookingInfo"
 );
@@ -136,15 +126,12 @@ const loadSelectedResource = async () => {
 
 const createBookingCard = (booking) => {
   const card = document.createElement("article");
-
   card.className = "resource-card";
 
   const resourceTitle =
     booking.resource?.title || "Resource";
-
   const providerName =
     booking.provider?.name || "Provider";
-
   const status = booking.status || "pending";
 
   card.innerHTML = `
@@ -274,6 +261,36 @@ const createBookingCard = (booking) => {
       } catch (error) {
         console.error("Cancel booking error:", error);
 
+        if (
+          error.name === "TypeError" ||
+          error.message.includes("Failed to fetch") ||
+          error.message.includes("NetworkError") ||
+          !navigator.onLine
+        ) {
+          try {
+            await savePendingCancellation(bookingId);
+
+            activeBookingsMessage.textContent =
+              "You are offline. Cancellation saved and will sync automatically when you are back online.";
+
+            activeBookingsMessage.className =
+              "warning-message";
+          } catch (saveError) {
+            console.error(
+              "Offline cancellation save failed:",
+              saveError
+            );
+
+            activeBookingsMessage.textContent =
+              "Unable to save cancellation offline.";
+
+            activeBookingsMessage.className =
+              "error-message";
+          }
+
+          return;
+        }
+
         activeBookingsMessage.textContent =
           error.message || "Unable to cancel booking.";
 
@@ -389,6 +406,15 @@ const loadBookings = async () => {
   }
 };
 
+const isNetworkError = (error) => {
+  return (
+    error.name === "TypeError" ||
+    error.message.includes("Failed to fetch") ||
+    error.message.includes("NetworkError") ||
+    error.message.includes("load failed")
+  );
+};
+
 bookingForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -463,12 +489,36 @@ bookingForm.addEventListener("submit", async (event) => {
     );
 
     bookingForm.reset();
-
     localStorage.removeItem("selectedResourceId");
 
     await loadBookings();
   } catch (error) {
     console.error("Booking error:", error);
+
+    if (isNetworkError(error) || !navigator.onLine) {
+      try {
+        await savePendingBooking(bookingData);
+
+        showMessage(
+          bookingMessage,
+          "You are offline. Booking saved and will sync automatically when you are back online.",
+          "warning-message"
+        );
+
+        bookingForm.reset();
+        localStorage.removeItem("selectedResourceId");
+      } catch (saveError) {
+        console.error("Offline booking save failed:", saveError);
+
+        showMessage(
+          bookingMessage,
+          "Unable to save booking offline.",
+          "error-message"
+        );
+      }
+
+      return;
+    }
 
     showMessage(
       bookingMessage,
@@ -494,16 +544,18 @@ ratingForm.addEventListener(
     }
 
     const rating = document.querySelector(
-    'input[name="rating"]:checked')?.value;
+      'input[name="rating"]:checked'
+    )?.value;
 
     if (!rating) {
-    showMessage(
-      ratingMessage,
-      "Please select a rating.",
-      "error-message"
-    );
-    return;
-  }
+      showMessage(
+        ratingMessage,
+        "Please select a rating.",
+        "error-message"
+      );
+
+      return;
+    }
 
     const review =
       document
