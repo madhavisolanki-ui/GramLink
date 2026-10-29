@@ -1,10 +1,13 @@
 const express = require("express");
 const mongoose = require("mongoose");
 
+
 const Resource = require("../models/Resource");
 const protect = require("../middleware/authMiddleware");
 
+
 const router = express.Router();
+
 
 const allowedTypes = [
   "tractor",
@@ -15,15 +18,29 @@ const allowedTypes = [
   "other"
 ];
 
+
 const allowedPriceUnits = [
   "hour",
   "day",
   "job"
 ];
 
+
+const allowedDays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+];
+
+
 const isValidObjectId = (id) => {
   return mongoose.Types.ObjectId.isValid(id);
 };
+
 
 const validateResourceInput = (data) => {
   const {
@@ -35,6 +52,7 @@ const validateResourceInput = (data) => {
     village,
     contactNumber
   } = data;
+
 
   if (
     !title ||
@@ -48,24 +66,42 @@ const validateResourceInput = (data) => {
     return "Please provide all required fields";
   }
 
+
   if (!allowedTypes.includes(type)) {
     return "Invalid resource type";
   }
+
 
   if (!allowedPriceUnits.includes(priceUnit)) {
     return "Invalid price unit";
   }
 
+
   if (Number(price) < 0) {
     return "Price cannot be negative";
   }
+
 
   if (!/^[0-9]{10}$/.test(contactNumber)) {
     return "Contact number must contain 10 digits";
   }
 
+
   return null;
 };
+
+
+const getValidDays = (days) => {
+  if (!Array.isArray(days)) {
+    return [];
+  }
+
+
+  return days.filter((day) =>
+    allowedDays.includes(day)
+  );
+};
+
 
 /*
   Create a resource
@@ -77,12 +113,14 @@ router.post("/", protect, async (req, res) => {
       req.body
     );
 
+
     if (validationError) {
       return res.status(400).json({
         success: false,
         message: validationError
       });
     }
+
 
     const {
       title,
@@ -92,8 +130,13 @@ router.post("/", protect, async (req, res) => {
       priceUnit,
       village,
       district,
-      contactNumber
+      contactNumber,
+      availableDays
     } = req.body;
+
+
+    const validDays = getValidDays(availableDays);
+
 
     const resource = await Resource.create({
       title: title.trim(),
@@ -105,8 +148,13 @@ router.post("/", protect, async (req, res) => {
       district: district ? district.trim() : "",
       contactNumber: contactNumber.trim(),
       owner: req.user.userId,
-      isAvailable: true
+      isAvailable: true,
+      availableDays:
+        validDays.length > 0
+          ? validDays
+          : allowedDays
     });
+
 
     return res.status(201).json({
       success: true,
@@ -116,6 +164,7 @@ router.post("/", protect, async (req, res) => {
   } catch (error) {
     console.error("Create resource error:", error);
 
+
     return res.status(500).json({
       success: false,
       message: "Failed to create resource",
@@ -123,6 +172,7 @@ router.post("/", protect, async (req, res) => {
     });
   }
 });
+
 
 /*
   Get all available resources
@@ -137,11 +187,14 @@ router.get("/", async (req, res) => {
       search
     } = req.query;
 
+
     const filter = {};
+
 
     if (type) {
       filter.type = type;
     }
+
 
     if (village) {
       filter.village = {
@@ -150,9 +203,11 @@ router.get("/", async (req, res) => {
       };
     }
 
+
     if (available === "true") {
       filter.isAvailable = true;
     }
+
 
     if (search) {
       filter.$or = [
@@ -177,9 +232,11 @@ router.get("/", async (req, res) => {
       ];
     }
 
+
     const resources = await Resource.find(filter)
       .populate("owner", "name phone village district")
       .sort({ createdAt: -1 });
+
 
     return res.json({
       success: true,
@@ -189,6 +246,7 @@ router.get("/", async (req, res) => {
   } catch (error) {
     console.error("Get resources error:", error);
 
+
     return res.status(500).json({
       success: false,
       message: "Failed to fetch resources",
@@ -196,6 +254,7 @@ router.get("/", async (req, res) => {
     });
   }
 });
+
 
 /*
   Get resources created by current user
@@ -207,6 +266,7 @@ router.get("/my-resources", protect, async (req, res) => {
       owner: req.user.userId
     }).sort({ createdAt: -1 });
 
+
     return res.json({
       success: true,
       count: resources.length,
@@ -214,6 +274,7 @@ router.get("/my-resources", protect, async (req, res) => {
     });
   } catch (error) {
     console.error("Get my resources error:", error);
+
 
     return res.status(500).json({
       success: false,
@@ -223,6 +284,7 @@ router.get("/my-resources", protect, async (req, res) => {
   }
 });
 
+
 /*
   Get one resource
   GET /api/resources/:id
@@ -231,6 +293,7 @@ router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
+
     if (!isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -238,8 +301,10 @@ router.get("/:id", async (req, res) => {
       });
     }
 
+
     const resource = await Resource.findById(id)
       .populate("owner", "name phone village district");
+
 
     if (!resource) {
       return res.status(404).json({
@@ -248,12 +313,14 @@ router.get("/:id", async (req, res) => {
       });
     }
 
+
     return res.json({
       success: true,
       resource
     });
   } catch (error) {
     console.error("Get resource error:", error);
+
 
     return res.status(500).json({
       success: false,
@@ -263,6 +330,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+
 /*
   Update own resource
   PUT /api/resources/:id
@@ -271,6 +339,7 @@ router.put("/:id", protect, async (req, res) => {
   try {
     const { id } = req.params;
 
+
     if (!isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -278,9 +347,11 @@ router.put("/:id", protect, async (req, res) => {
       });
     }
 
+
     const validationError = validateResourceInput(
       req.body
     );
+
 
     if (validationError) {
       return res.status(400).json({
@@ -289,10 +360,12 @@ router.put("/:id", protect, async (req, res) => {
       });
     }
 
+
     const resource = await Resource.findOne({
       _id: id,
       owner: req.user.userId
     });
+
 
     if (!resource) {
       return res.status(404).json({
@@ -300,6 +373,7 @@ router.put("/:id", protect, async (req, res) => {
         message: "Resource not found or access denied"
       });
     }
+
 
     const {
       title,
@@ -309,8 +383,13 @@ router.put("/:id", protect, async (req, res) => {
       priceUnit,
       village,
       district,
-      contactNumber
+      contactNumber,
+      availableDays
     } = req.body;
+
+
+    const validDays = getValidDays(availableDays);
+
 
     resource.title = title.trim();
     resource.type = type;
@@ -323,7 +402,14 @@ router.put("/:id", protect, async (req, res) => {
       : "";
     resource.contactNumber = contactNumber.trim();
 
+
+    if (validDays.length > 0) {
+      resource.availableDays = validDays;
+    }
+
+
     await resource.save();
+
 
     return res.json({
       success: true,
@@ -333,6 +419,7 @@ router.put("/:id", protect, async (req, res) => {
   } catch (error) {
     console.error("Update resource error:", error);
 
+
     return res.status(500).json({
       success: false,
       message: "Failed to update resource",
@@ -340,6 +427,7 @@ router.put("/:id", protect, async (req, res) => {
     });
   }
 });
+
 
 /*
   Toggle resource availability
@@ -352,6 +440,7 @@ router.patch(
     try {
       const { id } = req.params;
 
+
       if (!isValidObjectId(id)) {
         return res.status(400).json({
           success: false,
@@ -359,10 +448,12 @@ router.patch(
         });
       }
 
+
       const resource = await Resource.findOne({
         _id: id,
         owner: req.user.userId
       });
+
 
       if (!resource) {
         return res.status(404).json({
@@ -371,9 +462,12 @@ router.patch(
         });
       }
 
+
       resource.isAvailable = !resource.isAvailable;
 
+
       await resource.save();
+
 
       return res.json({
         success: true,
@@ -386,6 +480,7 @@ router.patch(
         error
       );
 
+
       return res.status(500).json({
         success: false,
         message: "Failed to update availability",
@@ -395,6 +490,7 @@ router.patch(
   }
 );
 
+
 /*
   Delete own resource
   DELETE /api/resources/:id
@@ -403,6 +499,7 @@ router.delete("/:id", protect, async (req, res) => {
   try {
     const { id } = req.params;
 
+
     if (!isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -410,10 +507,12 @@ router.delete("/:id", protect, async (req, res) => {
       });
     }
 
+
     const resource = await Resource.findOneAndDelete({
       _id: id,
       owner: req.user.userId
     });
+
 
     if (!resource) {
       return res.status(404).json({
@@ -422,12 +521,14 @@ router.delete("/:id", protect, async (req, res) => {
       });
     }
 
+
     return res.json({
       success: true,
       message: "Resource deleted successfully"
     });
   } catch (error) {
     console.error("Delete resource error:", error);
+
 
     return res.status(500).json({
       success: false,

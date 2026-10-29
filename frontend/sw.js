@@ -1,4 +1,5 @@
-const CACHE_NAME = "gramlink-cache-v1";
+const CACHE_NAME = "gramlink-v3";
+
 
 const OFFLINE_URLS = [
   "./",
@@ -26,6 +27,7 @@ const OFFLINE_URLS = [
   "./manifest.json"
 ];
 
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -39,8 +41,10 @@ self.addEventListener("install", (event) => {
     })
   );
 
+
   self.skipWaiting();
 });
+
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -53,20 +57,83 @@ self.addEventListener("activate", (event) => {
     })
   );
 
+
   self.clients.claim();
 });
 
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+
 
   if (request.method !== "GET") {
     return;
   }
 
+
   if (request.url.includes("/api/")) {
     event.respondWith(fetch(request));
     return;
   }
+
+
+  const isPageOrAsset =
+    request.mode === "navigate" ||
+    request.destination === "script" ||
+    request.destination === "style" ||
+    request.url.endsWith(".html") ||
+    request.url.endsWith(".js") ||
+    request.url.endsWith(".css");
+
+
+  if (isPageOrAsset) {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (
+            networkResponse &&
+            networkResponse.status === 200 &&
+            networkResponse.type !== "opaque"
+          ) {
+            const responseToCache = networkResponse.clone();
+
+
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, responseToCache);
+            });
+          }
+
+
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(request).then((cachedResponse) => {
+            if (cachedResponse) {
+              return cachedResponse;
+            }
+
+
+            if (request.mode === "navigate") {
+              return caches
+                .match("./index.html")
+                .then((cachedPage) => {
+                  return cachedPage || new Response(
+                    "<h1>Offline</h1><p>This page is not available offline.</p>",
+                    {
+                      headers: { "Content-Type": "text/html" }
+                    }
+                  );
+                });
+            }
+
+
+            return new Response("", { status: 503 });
+          });
+        })
+    );
+    return;
+  }
+
 
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
@@ -74,38 +141,26 @@ self.addEventListener("fetch", (event) => {
         return cachedResponse;
       }
 
+
       return fetch(request)
         .then((networkResponse) => {
           if (
-            !networkResponse ||
-            networkResponse.status !== 200 ||
-            networkResponse.type === "opaque"
+            networkResponse &&
+            networkResponse.status === 200 &&
+            networkResponse.type !== "opaque"
           ) {
-            return networkResponse;
+            const responseToCache = networkResponse.clone();
+
+
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, responseToCache);
+            });
           }
 
-          const responseToCache = networkResponse.clone();
-
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseToCache);
-          });
 
           return networkResponse;
         })
         .catch(() => {
-          if (request.mode === "navigate") {
-            return caches
-              .match("./index.html")
-              .then((cachedPage) => {
-                return cachedPage || new Response(
-                  "<h1>Offline</h1><p>This page is not available offline.</p>",
-                  {
-                    headers: { "Content-Type": "text/html" }
-                  }
-                );
-              });
-          }
-
           return new Response("", { status: 503 });
         });
     })

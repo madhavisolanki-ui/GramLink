@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>Analytics - GramLink</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-logo">🌾</div>
+
+      <div>
+        <h1>GramLink</h1>
+        <p>Village Analytics</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-link">
+        Dashboard
+      </a>
+
+      <button id="logoutBtn" class="logout-btn" type="button">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="resource-page">
+    <section class="resource-header">
+      <div>
+        <p class="section-label">PANCHAYAT ANALYTICS</p>
+
+        <h2>Village Insights</h2>
+
+        <p>
+          Booking demand, resource supply and shortages
+          across villages.
+        </p>
+      </div>
+    </section>
+
+    <section class="dashboard-cards">
+      <article class="dashboard-card">
+        <div class="card-icon">📋</div>
+
+        <h3 id="totalBookings">0</h3>
+
+        <p>Total Bookings</p>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">🌾</div>
+
+        <h3 id="totalResources">0</h3>
+
+        <p>Total Resources</p>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">✅</div>
+
+        <h3 id="availableResources">0</h3>
+
+        <p>Available Now</p>
+      </article>
+
+      <article class="dashboard-card">
+        <div class="card-icon">⚠️</div>
+
+        <h3 id="shortageCount">0</h3>
+
+        <p>Shortages</p>
+      </article>
+    </section>
+
+    <section class="booking-list-section">
+      <div class="section-heading">
+        <p class="section-label">VILLAGE-WISE DEMAND</p>
+        <h3>Bookings by Village</h3>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="villageChart"></canvas>
+      </div>
+
+      <div id="villageStats" class="analytics-list"></div>
+    </section>
+
+    <section class="booking-list-section">
+      <div class="section-heading">
+        <p class="section-label">RESOURCE DEMAND</p>
+        <h3>Most Requested Resources</h3>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="resourceChart"></canvas>
+      </div>
+
+      <div id="resourceDemand" class="analytics-list"></div>
+    </section>
+
+    <section class="booking-list-section">
+      <div class="section-heading">
+        <p class="section-label">SHORTAGE ALERTS</p>
+        <h3>Resources Needing More Supply</h3>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="shortageChart"></canvas>
+      </div>
+
+      <div id="shortageList" class="analytics-list"></div>
+    </section>
+  </main>
+
+  <script src="js/analytics.js"></script>
+</body>
+</html>

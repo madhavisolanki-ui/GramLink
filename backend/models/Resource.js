@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 
+
 const resourceSchema = new mongoose.Schema(
   {
     title: {
@@ -7,6 +8,7 @@ const resourceSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
+
 
     type: {
       type: String,
@@ -21,11 +23,13 @@ const resourceSchema = new mongoose.Schema(
       required: true
     },
 
+
     description: {
       type: String,
       required: true,
       trim: true
     },
+
 
     price: {
       type: Number,
@@ -33,11 +37,13 @@ const resourceSchema = new mongoose.Schema(
       min: 0
     },
 
+
     priceUnit: {
       type: String,
       enum: ["hour", "day", "job"],
       default: "day"
     },
+
 
     village: {
       type: String,
@@ -45,10 +51,12 @@ const resourceSchema = new mongoose.Schema(
       trim: true
     },
 
+
     district: {
       type: String,
       trim: true
     },
+
 
     owner: {
       type: mongoose.Schema.Types.ObjectId,
@@ -56,20 +64,37 @@ const resourceSchema = new mongoose.Schema(
       required: true
     },
 
+
     contactNumber: {
       type: String,
       required: true,
       trim: true
     },
 
+
     isAvailable: {
       type: Boolean,
       default: true
+    },
+
+
+    availableDays: {
+      type: [String],
+      default: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
     }
   },
   {
     timestamps: true
   }
 );
+
 
 module.exports = mongoose.model("Resource", resourceSchema);

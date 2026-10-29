@@ -7,17 +7,21 @@
     content="width=device-width, initial-scale=1.0"
   />
 
+
   <title>Bookings - GramLink</title>
+
 
   <link rel="stylesheet" href="style.css" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#166534" />
 </head>
 
+
 <body>
   <header class="navbar">
     <div class="brand">
       <div class="brand-logo">🌾</div>
+
 
       <div>
         <h1>GramLink</h1>
@@ -25,14 +29,17 @@
       </div>
     </div>
 
+
     <div class="nav-actions">
       <a href="dashboard.html" class="nav-link">
         Dashboard
       </a>
 
+
       <a href="resources.html" class="nav-link">
         Resources
       </a>
+
 
       <button id="logoutBtn" class="logout-btn" type="button">
         Logout
@@ -40,35 +47,54 @@
     </div>
   </header>
 
+
   <main class="resource-page my-bookings-page">
     <section class="resource-header">
       <div>
         <p class="section-label">BOOKING MANAGEMENT</p>
 
+
         <h2>My Bookings</h2>
 
+
         <p>
-          Submit a request and track your booking status.
+          Select resources and track your booking status.
         </p>
       </div>
+
 
       <a href="resources.html" class="btn primary">
         Find Resources
       </a>
     </section>
 
+
     <section class="booking-form-section">
       <div class="booking-form-card">
-        <h3>Request a Booking</h3>
+        <h3>Request Bookings</h3>
 
-        <p id="selectedResourceName">
-          Loading selected resource...
+
+        <p>
+          Select one or more resources. A separate booking
+          will be created for each selected resource.
         </p>
+
+
+        <div
+          id="resourceCheckboxList"
+          class="resource-checkbox-list"
+        >
+          <p class="loading-message">
+            Loading available resources...
+          </p>
+        </div>
+
 
         <form id="bookingForm">
           <label for="bookingDate">
             Booking Date
           </label>
+
 
           <input
             type="date"
@@ -76,9 +102,16 @@
             required
           />
 
+
+          <p id="bookingDayHint" class="day-hint">
+            Select a date to see available days.
+          </p>
+
+
           <label for="duration">
             Duration
           </label>
+
 
           <input
             type="number"
@@ -88,18 +121,22 @@
             required
           />
 
+
           <label for="durationUnit">
             Duration Unit
           </label>
+
 
           <select id="durationUnit" required>
             <option value="hour">Hour</option>
             <option value="day" selected>Day</option>
           </select>
 
+
           <label for="bookingNote">
             Message
           </label>
+
 
           <textarea
             id="bookingNote"
@@ -107,17 +144,21 @@
             placeholder="Add instructions for the provider"
           ></textarea>
 
+
           <button
             type="submit"
+            id="multiBookingSubmit"
             class="form-btn"
           >
-            Submit Booking Request
+            Book Selected Resources
           </button>
         </form>
+
 
         <p id="bookingMessage"></p>
       </div>
     </section>
+
 
     <section class="booking-list-section">
       <div class="section-heading">
@@ -125,12 +166,15 @@
         <h3>Pending and Accepted Requests</h3>
       </div>
 
+
       <p id="activeBookingsMessage">
         Loading active bookings...
       </p>
 
+
       <div id="activeBookingList" class="resource-grid"></div>
     </section>
+
 
     <section class="booking-list-section">
       <div class="section-heading">
@@ -138,18 +182,22 @@
         <h3>Completed, Rejected and Cancelled</h3>
       </div>
 
+
       <p id="pastBookingsMessage">
         Loading past bookings...
       </p>
+
 
       <div id="pastBookingList" class="resource-grid"></div>
     </section>
   </main>
 
+
   <div id="ratingModal" class="modal hidden">
     <div class="modal-content rating-modal">
       <div class="rating-modal-header">
         <h3>Rate Provider</h3>
+
 
         <button
           type="button"
@@ -160,12 +208,15 @@
         </button>
       </div>
 
+
       <p id="ratingBookingInfo" class="rating-booking-info">
         Loading booking details...
       </p>
 
+
       <form id="ratingForm">
         <label>How was your experience?</label>
+
 
         <div class="rating-options">
           <label class="rating-option">
@@ -179,6 +230,7 @@
             <small>Excellent</small>
           </label>
 
+
           <label class="rating-option">
             <input
               type="radio"
@@ -188,6 +240,7 @@
             <span>⭐⭐⭐⭐</span>
             <small>Very Good</small>
           </label>
+
 
           <label class="rating-option">
             <input
@@ -199,6 +252,7 @@
             <small>Good</small>
           </label>
 
+
           <label class="rating-option">
             <input
               type="radio"
@@ -208,6 +262,7 @@
             <span>⭐⭐</span>
             <small>Poor</small>
           </label>
+
 
           <label class="rating-option">
             <input
@@ -220,7 +275,9 @@
           </label>
         </div>
 
+
         <label for="reviewText">Write a review</label>
+
 
         <textarea
           id="reviewText"
@@ -228,18 +285,24 @@
           placeholder="Share your experience with this provider"
         ></textarea>
 
+
         <button type="submit" class="form-btn">
           Submit Review
         </button>
       </form>
 
+
       <p id="ratingMessage"></p>
     </div>
   </div>
-<script src="js/offlineDb.js"></script>
-<script src="js/offlineSync.js"></script>
-<script src="js/notifications.js"></script>
-<script src="js/bookings.js"></script>
+
+
+  <script src="js/offlineDb.js"></script>
+  <script src="js/offlineSync.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/bookings.js"></script>
+
+
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker

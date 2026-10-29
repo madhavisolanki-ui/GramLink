@@ -9,10 +9,12 @@
   <meta name="theme-color" content="#166534" />
 </head>
 
+
 <body>
   <header class="navbar">
     <div class="brand">
       <div class="brand-logo">🌾</div>
+
 
       <div>
         <h1>GramLink</h1>
@@ -20,18 +22,21 @@
       </div>
     </div>
 
+
     <div class="nav-actions">
       <a href="dashboard.html" class="nav-link active">Dashboard</a>
+
 
       <button id="installBtn" class="logout-btn" type="button" style="display: none;">
         📲 Install App
       </button>
-  
+ 
       <div class="notification-menu">
   <button id="notificationBellBtn" class="notification-bell" type="button">
     🔔
     <span id="notificationBadge" class="notification-badge hidden">0</span>
   </button>
+
 
   <div id="notificationDropdown" class="notification-dropdown hidden">
     <div class="notification-dropdown-header">
@@ -44,10 +49,12 @@
   </div>
 </div>
 
+
       <div class="profile-menu">
         <button id="profileAvatarBtn" class="profile-avatar" type="button">
           <span id="profileInitial">U</span>
         </button>
+
 
         <div id="profileDropdown" class="profile-dropdown">
           <div class="profile-dropdown-info">
@@ -55,9 +62,11 @@
             <p id="dropdownUserPhone">Phone not added</p>
           </div>
 
+
           <button id="dropdownProfileBtn" type="button">
             My Profile
           </button>
+
 
           <button id="dropdownLogoutBtn" type="button">
             Logout
@@ -67,24 +76,30 @@
     </div>
   </header>
 
+
   <main class="dashboard">
     <section class="dashboard-hero">
       <div>
         <div class="badge">🌱 Community resource platform</div>
 
+
         <h2 id="welcomeMessage">Welcome to GramLink</h2>
+
 
         <p id="userInfo">
           Manage resources, bookings, and local services from one place.
         </p>
       </div>
 
+
       <div class="dashboard-hero-icon">🏡</div>
     </section>
+
 
     <section class="stats-grid">
       <div class="stat-card">
         <div class="stat-icon green">🚜</div>
+
 
         <div>
           <span class="stat-number" id="resourceCount">0</span>
@@ -92,8 +107,10 @@
         </div>
       </div>
 
+
       <div class="stat-card">
         <div class="stat-icon orange">📋</div>
+
 
         <div>
           <span class="stat-number" id="bookingCount">0</span>
@@ -101,8 +118,10 @@
         </div>
       </div>
 
+
       <div class="stat-card">
         <div class="stat-icon blue">🤝</div>
+
 
         <div>
           <span class="stat-number">24/7</span>
@@ -111,6 +130,7 @@
       </div>
     </section>
 
+
     <section class="section-heading">
       <div>
         <p class="section-label">QUICK ACTIONS</p>
@@ -118,9 +138,11 @@
       </div>
     </section>
 
+
     <section class="dashboard-cards">
       <article class="dashboard-card">
         <div class="card-icon">🔍</div>
+
 
         <h3>Find Resources</h3>
         <p>
@@ -128,13 +150,16 @@
           and local workers.
         </p>
 
+
         <button id="searchResourceBtn" class="form-btn" type="button">
           Browse Resources
         </button>
       </article>
 
+
       <article class="dashboard-card">
         <div class="card-icon">➕</div>
+
 
         <h3>Add Resource</h3>
         <p>
@@ -142,55 +167,85 @@
           for the local community.
         </p>
 
+
         <button id="addResourceBtn" class="form-btn" type="button">
           Add Resource
         </button>
       </article>
 
+
       <article class="dashboard-card">
         <div class="card-icon">📋</div>
+
 
         <h3>My Bookings</h3>
         <p>
           View your booking requests and track their current status.
         </p>
 
+
         <button id="bookingBtn" class="form-btn" type="button">
           View Bookings
         </button>
       </article>
 
+
       <article class="dashboard-card">
         <div class="card-icon">📥</div>
+
 
         <h3>Incoming Bookings</h3>
         <p>
           View and manage booking requests for your resources.
         </p>
 
+
         <button id="providerBookingsBtn" class="form-btn" type="button">
           Manage Bookings
         </button>
       </article>
 
+
       <article class="dashboard-card">
         <div class="card-icon">🛠️</div>
 
+
         <h3>My Resources</h3>
         <p>Edit, delete, and manage your listed resources.</p>
+
 
         <button id="myResourcesBtn" class="form-btn" type="button">
           Manage Resources
         </button>
       </article>
+
+
+      <article class="dashboard-card">
+        <div class="card-icon">📊</div>
+
+
+        <h3>Village Analytics</h3>
+        <p>
+          View booking demand, resource supply and shortages
+          across villages.
+        </p>
+
+
+        <button id="analyticsBtn" class="form-btn" type="button">
+          View Analytics
+        </button>
+      </article>
     </section>
+
 
     <section class="quick-info">
       <div>
         <p class="section-label light">GRAMLINK BENEFITS</p>
 
+
         <h3>Everything your village needs, in one place.</h3>
       </div>
+
 
       <div class="info-items">
         <div>
@@ -198,10 +253,12 @@
           <p>Find farming equipment</p>
         </div>
 
+
         <div>
           <span>👨‍🌾</span>
           <p>Connect with local workers</p>
         </div>
+
 
         <div>
           <span>🚚</span>
@@ -211,17 +268,22 @@
     </section>
   </main>
 
+
   <script>
     const API_URL = "http://localhost:5000";
 
+
     const token = localStorage.getItem("gramlinkToken");
     const userData = localStorage.getItem("gramlinkUser");
+
 
     if (!token || !userData) {
       window.location.href = "login.html";
     }
 
+
     let user;
+
 
     try {
       user = JSON.parse(userData);
@@ -231,48 +293,61 @@
       localStorage.removeItem("selectedResourceId");
       localStorage.removeItem("editResourceId");
 
+
       window.location.href = "login.html";
     }
+
 
     if (user) {
       const formattedRole = user.role
         ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
         : "User";
 
+
       const villageText = user.village || "Village not added";
       const districtText = user.district ? ` • ${user.district}` : "";
+
 
       document.getElementById("welcomeMessage").textContent =
         `Welcome, ${user.name}`;
 
+
       document.getElementById("userInfo").textContent =
         `${formattedRole} • ${villageText}${districtText}`;
+
 
       document.getElementById("profileInitial").textContent =
         user.name ? user.name.charAt(0).toUpperCase() : "U";
 
+
       document.getElementById("dropdownUserName").textContent =
         user.name || "User";
+
 
       document.getElementById("dropdownUserPhone").textContent =
         user.phone || "Phone not added";
     }
 
+
     const profileAvatarBtn = document.getElementById("profileAvatarBtn");
     const profileDropdown = document.getElementById("profileDropdown");
+
 
     profileAvatarBtn.addEventListener("click", (event) => {
       event.stopPropagation();
       profileDropdown.classList.toggle("show");
     });
 
+
     document.addEventListener("click", () => {
       profileDropdown.classList.remove("show");
     });
 
+
     document.getElementById("dropdownProfileBtn").addEventListener("click", () => {
       window.location.href = "profile.html";
     });
+
 
     document.getElementById("dropdownLogoutBtn").addEventListener("click", () => {
       localStorage.removeItem("gramlinkToken");
@@ -280,8 +355,10 @@
       localStorage.removeItem("selectedResourceId");
       localStorage.removeItem("editResourceId");
 
+
       window.location.href = "login.html";
     });
+
 
     const loadDashboardStats = async () => {
       try {
@@ -292,7 +369,9 @@
           }
         });
 
+
         const data = await response.json();
+
 
         if (!response.ok) {
           throw new Error(
@@ -300,53 +379,73 @@
           );
         }
 
+
         const stats = data.stats || {};
 
+
         document.getElementById("resourceCount").textContent = stats.availableResources ?? 0;
+
 
         document.getElementById("bookingCount").textContent = stats.myBookings ?? 0;
       } catch (error) {
         console.error("Dashboard statistics error:", error);
+
 
         document.getElementById("resourceCount").textContent = "—";
         document.getElementById("bookingCount").textContent = "—";
       }
     };
 
+
     document.getElementById("searchResourceBtn").addEventListener("click", () => {
       window.location.href = "resources.html";
     });
+
 
     document.getElementById("addResourceBtn").addEventListener("click", () => {
       window.location.href = "add-resource.html";
     });
 
+
     document.getElementById("bookingBtn").addEventListener("click", () => {
       window.location.href = "bookings.html";
     });
+
 
     document.getElementById("providerBookingsBtn").addEventListener("click", () => {
       window.location.href = "provider-bookings.html";
     });
 
+
     document.getElementById("myResourcesBtn").addEventListener("click", () => {
       window.location.href = "my-resources.html";
     });
 
+
+    document.getElementById("analyticsBtn").addEventListener("click", () => {
+      window.location.href = "analytics.html";
+    });
+
+
     loadDashboardStats();
 
+
     let deferredPrompt = null;
+
 
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
       deferredPrompt = event;
 
+
       const installBtn = document.getElementById("installBtn");
+
 
       if (installBtn) {
         installBtn.style.display = "inline-block";
       }
     });
+
 
     document
       .getElementById("installBtn")
@@ -355,18 +454,23 @@
           return;
         }
 
+
         deferredPrompt.prompt();
+
 
         const result = await deferredPrompt.userChoice;
         console.log("Install result:", result.outcome);
+
 
         deferredPrompt = null;
         document.getElementById("installBtn").style.display = "none";
       });
   </script>
 
+
   <script src="js/navbar-notifications.js"></script>
   <script src="js/notifications.js"></script>
+
 
   <script>
     if ("serviceWorker" in navigator) {

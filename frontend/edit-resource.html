@@ -7,17 +7,21 @@
     content="width=device-width, initial-scale=1.0"
   />
 
+
   <title>Edit Resource - GramLink</title>
+
 
   <link rel="stylesheet" href="style.css" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#166534" />
 </head>
 
+
 <body>
   <header class="navbar">
     <div class="brand">
       <div class="brand-logo">🌾</div>
+
 
       <div>
         <h1>GramLink</h1>
@@ -25,14 +29,17 @@
       </div>
     </div>
 
+
     <div class="nav-actions">
       <a href="dashboard.html" class="nav-link">
         Dashboard
       </a>
 
+
       <a href="my-resources.html" class="nav-link">
         My Resources
       </a>
+
 
       <button id="logoutBtn" class="logout-btn" type="button">
         Logout
@@ -40,12 +47,15 @@
     </div>
   </header>
 
+
   <main class="resource-page">
     <section class="resource-header">
       <div>
         <p class="section-label">RESOURCE MANAGEMENT</p>
 
+
         <h2>Edit Resource</h2>
+
 
         <p>
           Update your listing so villagers always see
@@ -53,10 +63,12 @@
         </p>
       </div>
 
+
       <a href="my-resources.html" class="btn secondary">
         Back to My Resources
       </a>
     </section>
+
 
     <section class="edit-resource-layout">
       <div class="form-card">
@@ -64,15 +76,19 @@
           🛠️ Resource details
         </div>
 
+
         <h3>Update Resource</h3>
+
 
         <p id="resourceStatus">
           Loading resource details...
         </p>
 
+
         <form id="editResourceForm">
           <div class="form-box">
   <label for="title">Resource Title</label>
+
 
   <input
     type="text"
@@ -82,8 +98,10 @@
   />
 </div>
 
+
 <div class="form-box">
   <label for="type">Resource Type</label>
+
 
   <select id="type" required>
     <option value="tractor">Tractor</option>
@@ -95,8 +113,10 @@
   </select>
 </div>
 
+
 <div class="form-box">
   <label for="description">Description</label>
+
 
   <textarea
     id="description"
@@ -106,8 +126,10 @@
   ></textarea>
 </div>
 
+
 <div class="form-box">
   <label for="price">Price</label>
+
 
   <input
     type="number"
@@ -118,8 +140,10 @@
   />
 </div>
 
+
 <div class="form-box">
   <label for="priceUnit">Price Unit</label>
+
 
   <select id="priceUnit" required>
     <option value="hour">Per Hour</option>
@@ -128,8 +152,10 @@
   </select>
 </div>
 
+
 <div class="form-box">
   <label for="village">Village</label>
+
 
   <input
     type="text"
@@ -139,8 +165,10 @@
   />
 </div>
 
+
 <div class="form-box">
   <label for="district">District</label>
+
 
   <input
     type="text"
@@ -149,8 +177,10 @@
   />
 </div>
 
+
 <div class="form-box">
   <label for="contactNumber">Contact Number</label>
+
 
   <input
     type="tel"
@@ -161,6 +191,7 @@
   />
 </div>
 
+
 <div class="form-box checkbox-box">
   <label class="checkbox-label">
     <input
@@ -168,37 +199,137 @@
       id="isAvailable"
     />
 
+
     This resource is currently available
   </label>
 </div>
+
+
+<div class="form-box">
+  <label>Available Days</label>
+
+
+  <div class="days-grid">
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Monday"
+      />
+
+
+      Monday
+    </label>
+
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Tuesday"
+      />
+
+
+      Tuesday
+    </label>
+
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Wednesday"
+      />
+
+
+      Wednesday
+    </label>
+
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Thursday"
+      />
+
+
+      Thursday
+    </label>
+
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Friday"
+      />
+
+
+      Friday
+    </label>
+
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Saturday"
+      />
+
+
+      Saturday
+    </label>
+
+
+    <label class="checkbox-label">
+      <input
+        type="checkbox"
+        class="day-checkbox"
+        value="Sunday"
+      />
+
+
+      Sunday
+    </label>
+  </div>
+</div>
+
 
 <button type="submit" class="form-btn">
   Save Changes
 </button>
         </form>
 
+
         <p id="message"></p>
       </div>
+
 
       <aside class="resource-preview-card">
         <h3>Live Preview</h3>
 
+
         <p class="preview-label">
           Ye details villagers ko aise dikhengi:
         </p>
+
 
         <article class="resource-card">
           <span id="previewType" class="badge">
             Resource
           </span>
 
+
           <h4 id="previewTitle">
             Resource title
           </h4>
 
+
           <p id="previewDescription">
             Resource description will appear here.
           </p>
+
 
           <div class="resource-details">
             <div class="resource-detail">
@@ -208,12 +339,14 @@
               </span>
             </div>
 
+
             <div class="resource-detail">
               <span>📍</span>
               <span id="previewLocation">
                 Location not set
               </span>
             </div>
+
 
             <div class="resource-detail">
               <span>📞</span>
@@ -222,10 +355,19 @@
               </span>
             </div>
 
+
             <div class="resource-detail">
               <span>✅</span>
               <span id="previewAvailability">
                 Availability unknown
+              </span>
+            </div>
+
+
+            <div class="resource-detail">
+              <span>📅</span>
+              <span id="previewDays">
+                Available days not set
               </span>
             </div>
           </div>
@@ -233,6 +375,7 @@
       </aside>
     </section>
   </main>
+
 
   <script src="js/edit-resource.js"></script>
   <script>

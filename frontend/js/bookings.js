@@ -1,15 +1,24 @@
 const API_URL = "http://localhost:5000";
 
+
 const token = localStorage.getItem("gramlinkToken");
-const selectedResourceId = localStorage.getItem(
-  "selectedResourceId"
+
+
+const resourceCheckboxList = document.getElementById(
+  "resourceCheckboxList"
 );
+
 
 const bookingForm = document.getElementById("bookingForm");
 const bookingMessage =
   document.getElementById("bookingMessage");
-const selectedResourceName =
-  document.getElementById("selectedResourceName");
+
+
+const bookingDayHint = document.getElementById(
+  "bookingDayHint"
+);
+
+
 const activeBookingList = document.getElementById(
   "activeBookingList"
 );
@@ -32,37 +41,60 @@ const ratingBookingInfo = document.getElementById(
   "ratingBookingInfo"
 );
 
+
 let ratingBookingId = null;
+
+
+let availableResources = [];
+
+
+const dayNames = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday"
+];
+
 
 if (!token) {
   window.location.href = "login.html";
 }
+
 
 const authHeaders = {
   "Content-Type": "application/json",
   Authorization: `Bearer ${token}`
 };
 
+
 const showMessage = (element, message, className) => {
   element.textContent = message;
   element.className = className;
 };
 
+
 const getJsonResponse = async (response) => {
   const contentType =
     response.headers.get("content-type") || "";
+
 
   if (contentType.includes("application/json")) {
     return await response.json();
   }
 
+
   const text = await response.text();
+
 
   return {
     success: false,
     message: text || "Unexpected server response"
   };
 };
+
 
 const formatDate = (value) => {
   return new Date(value).toLocaleDateString("en-IN", {
@@ -72,29 +104,110 @@ const formatDate = (value) => {
   });
 };
 
+
 const setMinimumDate = () => {
   const today = new Date().toISOString().split("T")[0];
+
 
   document
     .getElementById("bookingDate")
     .setAttribute("min", today);
 };
 
-const loadSelectedResource = async () => {
-  if (!selectedResourceId) {
-    selectedResourceName.textContent =
-      "No resource selected. Please choose a resource first.";
 
-    bookingForm.style.display = "none";
+const getSelectedResourceObjects = () => {
+  const selectedIds = Array.from(
+    document.querySelectorAll(
+      "#resourceCheckboxList input[type='checkbox']:checked"
+    )
+  ).map((checkbox) => checkbox.value);
+
+
+  return availableResources.filter((resource) =>
+    selectedIds.includes(resource._id)
+  );
+};
+
+
+const updateDayHint = () => {
+  const bookingDate =
+    document.getElementById("bookingDate").value;
+
+
+  const selectedResources =
+    getSelectedResourceObjects();
+
+
+  if (!bookingDate) {
+    bookingDayHint.textContent =
+      "Select a date to see available days.";
+
+
+    bookingDayHint.className = "day-hint";
     return;
   }
 
+
+  const selectedDay =
+    dayNames[new Date(bookingDate).getDay()];
+
+
+  if (selectedResources.length === 0) {
+    bookingDayHint.textContent =
+      `Selected day: ${selectedDay}. Select resources to check availability.`;
+
+
+    bookingDayHint.className = "day-hint";
+    return;
+  }
+
+
+  const unavailable = selectedResources.filter(
+    (resource) => {
+      const days =
+        resource.availableDays &&
+        resource.availableDays.length > 0
+          ? resource.availableDays
+          : dayNames;
+
+
+      return !days.includes(selectedDay);
+    }
+  );
+
+
+  if (unavailable.length === 0) {
+    bookingDayHint.textContent =
+      `✅ All selected resources are available on ${selectedDay}.`;
+
+
+    bookingDayHint.className =
+      "day-hint success-message";
+  } else {
+    const names = unavailable
+      .map((resource) => resource.title)
+      .join(", ");
+
+
+    bookingDayHint.textContent =
+      `⚠️ Not available on ${selectedDay}: ${names}`;
+
+
+    bookingDayHint.className =
+      "day-hint warning-message";
+  }
+};
+
+
+const loadAvailableResources = async () => {
   try {
     const response = await fetch(
       `${API_URL}/api/resources`
     );
 
+
     const data = await getJsonResponse(response);
+
 
     if (!response.ok) {
       throw new Error(
@@ -102,31 +215,89 @@ const loadSelectedResource = async () => {
       );
     }
 
-    const resource = data.resources.find(
-      (item) => item._id === selectedResourceId
+
+    const currentUser = JSON.parse(
+      localStorage.getItem("gramlinkUser")
     );
 
-    if (!resource) {
-      selectedResourceName.textContent =
-        "The selected resource was not found.";
 
-      bookingForm.style.display = "none";
-      return;
-    }
+    availableResources = (data.resources || []).filter(
+      (resource) =>
+        resource.isAvailable &&
+        resource.owner &&
+        resource.owner._id !== currentUser.userId
+    );
 
-    selectedResourceName.textContent =
-      `Selected resource: ${resource.title} • ₹${resource.price}/${resource.priceUnit}`;
+
+    renderResourceCheckboxes(availableResources);
   } catch (error) {
-    selectedResourceName.textContent =
-      error.message || "Unable to load selected resource";
+    console.error("Load resources error:", error);
 
-    bookingForm.style.display = "none";
+
+    resourceCheckboxList.innerHTML =
+      error.message || "Unable to load resources";
   }
 };
+
+
+const renderResourceCheckboxes = (resources) => {
+  resourceCheckboxList.innerHTML = "";
+
+
+  if (resources.length === 0) {
+    resourceCheckboxList.innerHTML =
+      "No available resources found.";
+
+
+    bookingForm.style.display = "none";
+    return;
+  }
+
+
+  bookingForm.style.display = "block";
+
+
+  resources.forEach((resource) => {
+    const item = document.createElement("label");
+    item.className = "resource-checkbox-item";
+
+
+    const days =
+      resource.availableDays &&
+      resource.availableDays.length > 0
+        ? resource.availableDays.join(", ")
+        : "All days";
+
+
+    item.innerHTML = `
+      <input
+        type="checkbox"
+        value="${resource._id}"
+      />
+      <span>
+        <strong>${resource.title}</strong>
+        (${resource.type}) • ${resource.village} •
+        ₹${resource.price}/${resource.priceUnit}
+        <br />
+        <small>📅 Available: ${days}</small>
+      </span>
+    `;
+
+
+    item
+      .querySelector("input")
+      .addEventListener("change", updateDayHint);
+
+
+    resourceCheckboxList.appendChild(item);
+  });
+};
+
 
 const createBookingCard = (booking) => {
   const card = document.createElement("article");
   card.className = "resource-card";
+
 
   const resourceTitle =
     booking.resource?.title || "Resource";
@@ -134,16 +305,20 @@ const createBookingCard = (booking) => {
     booking.provider?.name || "Provider";
   const status = booking.status || "pending";
 
+
   card.innerHTML = `
     <span class="booking-card-status ${status}">
       ${status}
     </span>
 
+
     <h3>${resourceTitle}</h3>
+
 
     <p class="resource-description">
       ${booking.message || "No additional message"}
     </p>
+
 
     <div class="resource-details">
       <div class="resource-detail">
@@ -156,6 +331,7 @@ const createBookingCard = (booking) => {
         </span>
       </div>
 
+
       <div class="resource-detail">
         <span>⏱️</span>
         <span>
@@ -166,6 +342,7 @@ const createBookingCard = (booking) => {
         </span>
       </div>
 
+
       <div class="resource-detail">
         <span>👤</span>
         <span>
@@ -175,42 +352,46 @@ const createBookingCard = (booking) => {
       </div>
     </div>
 
+
     ${
       status === "pending"
         ? `<div class="booking-actions">
-             <button
-               type="button"
-               class="form-btn edit-booking-btn"
-               data-id="${booking._id}"
-             >
-               Edit Booking
-             </button>
+            <button
+              type="button"
+              class="form-btn edit-booking-btn"
+              data-id="${booking._id}"
+            >
+              Edit Booking
+            </button>
 
-             <button
-               type="button"
-               class="booking-action-btn cancel-booking-btn"
-               data-id="${booking._id}"
-             >
-               Cancel Booking
-             </button>
-           </div>`
+
+            <button
+              type="button"
+              class="booking-action-btn cancel-booking-btn"
+              data-id="${booking._id}"
+            >
+              Cancel Booking
+            </button>
+          </div>`
         : ""
     }
+
 
     ${
       status === "completed"
         ? `<button
-             type="button"
-             class="booking-action-btn rate-booking-btn"
-             data-id="${booking._id}"
-             data-provider="${booking.provider?._id || ""}"
-             data-title="${resourceTitle}"
-           >
-             ⭐ Rate Provider
-           </button>`
+            type="button"
+            class="booking-action-btn rate-booking-btn"
+            data-id="${booking._id}"
+            data-provider="${booking.provider?._id || ""}"
+            data-title="${resourceTitle}"
+          >
+            ⭐ Rate Provider
+          </button>`
         : ""
     }
   `;
+
 
   card
     .querySelector(".edit-booking-btn")
@@ -218,13 +399,16 @@ const createBookingCard = (booking) => {
       const bookingId =
         event.currentTarget.dataset.id;
 
+
       localStorage.setItem(
         "editingBookingId",
         bookingId
       );
 
+
       window.location.href = "edit-booking.html";
     });
+
 
   card
     .querySelector(".cancel-booking-btn")
@@ -232,13 +416,16 @@ const createBookingCard = (booking) => {
       const bookingId =
         event.currentTarget.dataset.id;
 
+
       const confirmed = confirm(
         "Are you sure you want to cancel this booking?"
       );
 
+
       if (!confirmed) {
         return;
       }
+
 
       try {
         const response = await fetch(
@@ -249,7 +436,9 @@ const createBookingCard = (booking) => {
           }
         );
 
+
         const data = await getJsonResponse(response);
+
 
         if (!response.ok) {
           throw new Error(
@@ -257,9 +446,11 @@ const createBookingCard = (booking) => {
           );
         }
 
+
         await loadBookings();
       } catch (error) {
         console.error("Cancel booking error:", error);
+
 
         if (
           error.name === "TypeError" ||
@@ -270,8 +461,10 @@ const createBookingCard = (booking) => {
           try {
             await savePendingCancellation(bookingId);
 
+
             activeBookingsMessage.textContent =
               "You are offline. Cancellation saved and will sync automatically when you are back online.";
+
 
             activeBookingsMessage.className =
               "warning-message";
@@ -281,42 +474,54 @@ const createBookingCard = (booking) => {
               saveError
             );
 
+
             activeBookingsMessage.textContent =
               "Unable to save cancellation offline.";
+
 
             activeBookingsMessage.className =
               "error-message";
           }
 
+
           return;
         }
 
+
         activeBookingsMessage.textContent =
           error.message || "Unable to cancel booking.";
+
 
         activeBookingsMessage.className =
           "error-message";
       }
     });
 
+
   card
     .querySelector(".rate-booking-btn")
     ?.addEventListener("click", (event) => {
       const button = event.currentTarget;
 
+
       ratingBookingId = button.dataset.id;
+
 
       ratingBookingInfo.textContent =
         `Rate provider for: ${button.dataset.title}`;
 
+
       ratingMessage.textContent = "";
       ratingMessage.className = "";
+
 
       ratingModal.classList.remove("hidden");
     });
 
+
   return card;
 };
+
 
 const loadBookings = async () => {
   try {
@@ -328,7 +533,9 @@ const loadBookings = async () => {
       }
     );
 
+
     const data = await getJsonResponse(response);
+
 
     if (!response.ok) {
       throw new Error(
@@ -336,13 +543,16 @@ const loadBookings = async () => {
       );
     }
 
+
     const bookings = data.bookings || [];
+
 
     const activeBookings = bookings.filter(
       (booking) =>
         booking.status === "pending" ||
         booking.status === "accepted"
     );
+
 
     const pastBookings = bookings.filter(
       (booking) =>
@@ -351,12 +561,15 @@ const loadBookings = async () => {
         booking.status === "cancelled"
     );
 
+
     activeBookingList.innerHTML = "";
     pastBookingList.innerHTML = "";
+
 
     if (activeBookings.length === 0) {
       activeBookingsMessage.textContent =
         "No active booking requests found.";
+
 
       activeBookingsMessage.className =
         "loading-message";
@@ -364,8 +577,10 @@ const loadBookings = async () => {
       activeBookingsMessage.textContent =
         `${activeBookings.length} active booking(s) found`;
 
+
       activeBookingsMessage.className =
         "success-message";
+
 
       activeBookings.forEach((booking) => {
         activeBookingList.appendChild(
@@ -374,9 +589,11 @@ const loadBookings = async () => {
       });
     }
 
+
     if (pastBookings.length === 0) {
       pastBookingsMessage.textContent =
         "No past bookings found.";
+
 
       pastBookingsMessage.className =
         "loading-message";
@@ -384,8 +601,10 @@ const loadBookings = async () => {
       pastBookingsMessage.textContent =
         `${pastBookings.length} past booking(s) found`;
 
+
       pastBookingsMessage.className =
         "success-message";
+
 
       pastBookings.forEach((booking) => {
         pastBookingList.appendChild(
@@ -397,14 +616,18 @@ const loadBookings = async () => {
     activeBookingsMessage.textContent =
       error.message || "Unable to load bookings";
 
+
     activeBookingsMessage.className = "error-message";
+
 
     pastBookingsMessage.textContent =
       error.message || "Unable to load bookings";
 
+
     pastBookingsMessage.className = "error-message";
   }
 };
+
 
 const isNetworkError = (error) => {
   return (
@@ -415,30 +638,70 @@ const isNetworkError = (error) => {
   );
 };
 
+
+const createSingleBooking = async (bookingData) => {
+  const response = await fetch(
+    `${API_URL}/api/bookings`,
+    {
+      method: "POST",
+      headers: authHeaders,
+      body: JSON.stringify(bookingData)
+    }
+  );
+
+
+  const data = await getJsonResponse(response);
+
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Booking request failed"
+    );
+  }
+
+
+  return data;
+};
+
+
 bookingForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  if (!selectedResourceId) {
+
+  const selectedIds = Array.from(
+    document.querySelectorAll(
+      "#resourceCheckboxList input[type='checkbox']:checked"
+    )
+  ).map((checkbox) => checkbox.value);
+
+
+  if (selectedIds.length === 0) {
     showMessage(
       bookingMessage,
-      "Please select a resource before submitting.",
+      "Please select at least one resource.",
       "error-message"
     );
+
 
     return;
   }
 
+
   const bookingDate =
     document.getElementById("bookingDate").value;
+
 
   const duration =
     document.getElementById("duration").value;
 
+
   const durationUnit =
     document.getElementById("durationUnit").value;
 
+
   const message =
     document.getElementById("bookingNote").value.trim();
+
 
   if (!bookingDate || !duration) {
     showMessage(
@@ -447,91 +710,163 @@ bookingForm.addEventListener("submit", async (event) => {
       "error-message"
     );
 
+
     return;
   }
 
-  const bookingData = {
-    resourceId: selectedResourceId,
-    bookingDate,
-    duration: Number(duration),
-    durationUnit,
-    message
-  };
+
+  const selectedDay =
+    dayNames[new Date(bookingDate).getDay()];
+
+
+  const selectedResources =
+    getSelectedResourceObjects();
+
+
+  const unavailable = selectedResources.filter(
+    (resource) => {
+      const days =
+        resource.availableDays &&
+        resource.availableDays.length > 0
+          ? resource.availableDays
+          : dayNames;
+
+
+      return !days.includes(selectedDay);
+    }
+  );
+
+
+  if (unavailable.length > 0) {
+    const names = unavailable
+      .map((resource) => resource.title)
+      .join(", ");
+
+
+    showMessage(
+      bookingMessage,
+      `These resources are not available on ${selectedDay}: ${names}. Please choose another date.`,
+      "error-message"
+    );
+
+
+    return;
+  }
+
 
   showMessage(
     bookingMessage,
-    "Submitting booking request...",
+    `Creating ${selectedIds.length} booking(s)...`,
     "loading-message"
   );
 
-  try {
-    const response = await fetch(
-      `${API_URL}/api/bookings`,
-      {
-        method: "POST",
-        headers: authHeaders,
-        body: JSON.stringify(bookingData)
+
+  let successCount = 0;
+  let failCount = 0;
+  let offlineCount = 0;
+
+
+  for (const resourceId of selectedIds) {
+    const bookingData = {
+      resourceId,
+      bookingDate,
+      duration: Number(duration),
+      durationUnit,
+      message
+    };
+
+
+    try {
+      await createSingleBooking(bookingData);
+
+
+      successCount++;
+    } catch (error) {
+      console.error("Booking error:", error);
+
+
+      if (isNetworkError(error) || !navigator.onLine) {
+        try {
+          await savePendingBooking(bookingData);
+
+
+          offlineCount++;
+        } catch (saveError) {
+          console.error(
+            "Offline booking save failed:",
+            saveError
+          );
+
+
+          failCount++;
+        }
+      } else {
+        failCount++;
       }
-    );
-
-    const data = await getJsonResponse(response);
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Booking request failed"
-      );
     }
+  }
 
+
+  let resultMessage = "";
+
+
+  if (successCount > 0) {
+    resultMessage += `${successCount} booking(s) created successfully.`;
+  }
+
+
+  if (offlineCount > 0) {
+    resultMessage += ` ${offlineCount} booking(s) saved offline and will sync automatically.`;
+  }
+
+
+  if (failCount > 0) {
+    resultMessage += ` ${failCount} booking(s) failed.`;
+  }
+
+
+  if (successCount > 0 || offlineCount > 0) {
     showMessage(
       bookingMessage,
-      "Booking request submitted successfully.",
-      "success-message"
+      resultMessage.trim(),
+      offlineCount > 0 && successCount === 0
+        ? "warning-message"
+        : "success-message"
     );
+
 
     bookingForm.reset();
-    localStorage.removeItem("selectedResourceId");
+
+
+    document
+      .querySelectorAll(
+        "#resourceCheckboxList input[type='checkbox']"
+      )
+      .forEach((checkbox) => {
+        checkbox.checked = false;
+      });
+
+
+    updateDayHint();
+
 
     await loadBookings();
-  } catch (error) {
-    console.error("Booking error:", error);
-
-    if (isNetworkError(error) || !navigator.onLine) {
-      try {
-        await savePendingBooking(bookingData);
-
-        showMessage(
-          bookingMessage,
-          "You are offline. Booking saved and will sync automatically when you are back online.",
-          "warning-message"
-        );
-
-        bookingForm.reset();
-        localStorage.removeItem("selectedResourceId");
-      } catch (saveError) {
-        console.error("Offline booking save failed:", saveError);
-
-        showMessage(
-          bookingMessage,
-          "Unable to save booking offline.",
-          "error-message"
-        );
-      }
-
-      return;
-    }
-
+  } else {
     showMessage(
       bookingMessage,
-      error.message || "Unable to submit booking request.",
+      resultMessage.trim() ||
+        "Unable to submit booking requests.",
       "error-message"
     );
   }
 });
 
+
 ratingForm.addEventListener(
   "submit",
   async (event) => {
     event.preventDefault();
+
 
     if (!ratingBookingId) {
       showMessage(
@@ -540,12 +875,15 @@ ratingForm.addEventListener(
         "error-message"
       );
 
+
       return;
     }
+
 
     const rating = document.querySelector(
       'input[name="rating"]:checked'
     )?.value;
+
 
     if (!rating) {
       showMessage(
@@ -554,8 +892,10 @@ ratingForm.addEventListener(
         "error-message"
       );
 
+
       return;
     }
+
 
     const review =
       document
@@ -563,11 +903,13 @@ ratingForm.addEventListener(
         .value
         .trim();
 
+
     showMessage(
       ratingMessage,
       "Submitting review...",
       "loading-message"
     );
+
 
     try {
       const response = await fetch(
@@ -583,7 +925,9 @@ ratingForm.addEventListener(
         }
       );
 
+
       const data = await getJsonResponse(response);
+
 
       if (!response.ok) {
         throw new Error(
@@ -591,18 +935,22 @@ ratingForm.addEventListener(
         );
       }
 
+
       showMessage(
         ratingMessage,
         "Review submitted successfully.",
         "success-message"
       );
 
+
       ratingModal.classList.add("hidden");
       ratingBookingId = null;
+
 
       await loadBookings();
     } catch (error) {
       console.error("Rating error:", error);
+
 
       showMessage(
         ratingMessage,
@@ -613,12 +961,14 @@ ratingForm.addEventListener(
   }
 );
 
+
 document
   .getElementById("closeRatingBtn")
   .addEventListener("click", () => {
     ratingModal.classList.add("hidden");
     ratingBookingId = null;
   });
+
 
 document
   .getElementById("logoutBtn")
@@ -627,9 +977,16 @@ document
     localStorage.removeItem("gramlinkUser");
     localStorage.removeItem("selectedResourceId");
 
+
     window.location.href = "login.html";
   });
 
+
+document
+  .getElementById("bookingDate")
+  .addEventListener("change", updateDayHint);
+
+
 setMinimumDate();
-loadSelectedResource();
+loadAvailableResources();
 loadBookings();
