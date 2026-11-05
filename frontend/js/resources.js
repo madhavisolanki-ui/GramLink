@@ -11,6 +11,8 @@ const resourceMessage = document.getElementById("resourceMessage");
 const villageSearch = document.getElementById("villageSearch");
 const typeFilter = document.getElementById("typeFilter");
 const searchBtn = document.getElementById("searchBtn");
+const maxPriceFilter = document.getElementById("maxPriceFilter");
+const clearBtn = document.getElementById("clearBtn");
 
 const user = JSON.parse(
   localStorage.getItem("gramlinkUser") || "{}"
@@ -220,6 +222,7 @@ const loadResources = async () => {
 
   const village = villageSearch.value.trim();
   const type = typeFilter.value;
+  const maxPrice = maxPriceFilter ? maxPriceFilter.value.trim() : "";
 
   const params = new URLSearchParams();
 
@@ -229,6 +232,10 @@ const loadResources = async () => {
 
   if (type) {
     params.append("type", type);
+  }
+
+  if (maxPrice) {
+    params.append("maxPrice", maxPrice);
   }
 
   params.append("available", "true");
@@ -294,10 +301,29 @@ const loadResources = async () => {
 
 searchBtn.addEventListener("click", loadResources);
 
+if (clearBtn) {
+  clearBtn.addEventListener("click", () => {
+    villageSearch.value = "";
+    typeFilter.value = "";
+    if (maxPriceFilter) {
+      maxPriceFilter.value = "";
+    }
+    loadResources();
+  });
+}
+
 villageSearch.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     loadResources();
   }
 });
+
+if (maxPriceFilter) {
+  maxPriceFilter.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      loadResources();
+    }
+  });
+}
 
 loadResources();

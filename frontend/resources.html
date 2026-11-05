@@ -73,7 +73,15 @@
         <option value="other">Other Service</option>
       </select>
 
+      <input
+        type="number"
+        id="maxPriceFilter"
+        placeholder="Max price (₹/day)"
+        min="0"
+      />
+
       <button id="searchBtn" class="form-btn" type="button">Search</button>
+      <button id="clearBtn" class="form-btn secondary" type="button">Clear</button>
     </section>
 
     <p id="resourceMessage" class="loading-message">Loading resources...</p>

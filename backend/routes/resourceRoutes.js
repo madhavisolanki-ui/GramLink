@@ -184,7 +184,8 @@ router.get("/", async (req, res) => {
       type,
       village,
       available,
-      search
+      search,
+      maxPrice
     } = req.query;
 
 
@@ -201,6 +202,14 @@ router.get("/", async (req, res) => {
         $regex: village,
         $options: "i"
       };
+    }
+
+
+    if (maxPrice !== undefined && maxPrice !== "") {
+      const parsedMaxPrice = Number(maxPrice);
+      if (!isNaN(parsedMaxPrice)) {
+        filter.price = { $lte: parsedMaxPrice };
+      }
     }
 
 

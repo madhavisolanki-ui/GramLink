@@ -807,14 +807,34 @@ a:focus-visible {
 
 .resource-tools {
   display: grid;
-  grid-template-columns: 1.4fr 1fr auto;
+  grid-template-columns: 1.3fr 1fr 1fr auto auto;
   gap: 12px;
+  align-items: center;
   margin-bottom: 30px;
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--white);
   box-shadow: 0 6px 20px rgba(20, 83, 45, 0.05);
+}
+
+
+.resource-tools .form-btn {
+  width: auto;
+  white-space: nowrap;
+}
+
+
+.resource-tools .form-btn.secondary {
+  color: #334155;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+}
+
+
+.resource-tools .form-btn.secondary:hover {
+  background: #e2e8f0;
+  color: var(--text);
 }
 
 
@@ -2059,8 +2079,14 @@ a:focus-visible {
   }
 
 
-  .resource-tools .form-btn {
+  .resource-tools input#villageSearch {
     grid-column: span 2;
+  }
+
+
+  .resource-tools .form-btn {
+    grid-column: span 1;
+    width: 100%;
   }
 
 
@@ -2194,8 +2220,14 @@ a:focus-visible {
   }
 
 
+  .resource-tools input#villageSearch {
+    grid-column: auto;
+  }
+
+
   .resource-tools .form-btn {
     grid-column: auto;
+    width: 100%;
   }
 
 
