@@ -1,236 +1,458 @@
 # 🌾 GramLink
+### Village-First Resource Sharing. Built for Unreliable Connectivity.
 
-> **GramLink** is a village-level platform where farmers can share, rent, and book local resources — tractors, water tankers, labour, and equipment. A simple, offline-first resource-sharing solution for rural communities.
+An offline-first platform that connects farmers with nearby tractors, water tankers, agricultural equipment, transport, and labour services.
 
-![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)
-![Express](https://img.shields.io/badge/Express-4.x-blue)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green)
-![PWA](https://img.shields.io/badge/PWA-Offline--Ready-orange)
+Farmers can discover resources and request bookings, while providers manage listings, availability, and booking decisions—all through a responsive web interface.
+
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-REST_API-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-Offline_Support-5A0FC8)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
+
+[Overview](#overview) · [Features](#features) · [Architecture](#architecture) · [Local Setup](#local-setup) · [API](#api-reference) · [Roadmap](#roadmap)
 
 ---
 
-## 📖 Overview
+## Overview
 
-GramLink enables farmers with idle resources (tractors, tankers, labour, equipment) to rent them out to other farmers, while those in need can easily book resources from nearby villages.
+Agricultural resources may be available within a village but difficult to discover outside existing personal networks. Providers need a way to reach nearby farmers, while farmers need visibility into availability and a reliable way to request resources.
 
-The platform is **offline-first** — bookings are saved even without internet and automatically sync once the connection is restored.
+GramLink brings these workflows into one platform:
 
+- Discover resources by village and category.
+- Publish listings and define available days.
+- Request, accept, reject, and track bookings.
+- Preserve pending booking requests during connectivity interruptions.
+- View village-level resource demand and supply insights.
 
-## ❗ The Problem
+### Project Highlights
 
-In rural India, most farmers are small or marginal landholders and cannot afford to buy expensive machinery like tractors, harvesters, or sprayers. Small and marginal holdings make up about 86% of India's operational holdings, making individual machine ownership impractical for most farmers.
-
-Farmers who do own equipment often keep it idle for much of the year, while nearby farmers struggle to find machinery when they need it most — especially during peak sowing and harvesting seasons. Studies show that machine availability at the right time is one of the biggest pain points for farmers, and village-level gaps in equipment force farmers to rent from outside their village at higher rates.
-
-Existing solutions have gaps too:
-
-- **Custom Hiring Centres (CHCs)** and Farm Machinery Banks exist, but their benefits have not reached the village and panchayat level effectively.
-- Most rentals still happen **informally** — through neighbours or local traders — with no reliable way to check availability, compare prices, or book in advance.
-- Rural areas often face **poor internet connectivity**, so app-based solutions that require a constant connection fail in real village conditions. 
-
-In short: **farmers with resources can't easily reach farmers who need them, and farmers who need resources can't reliably find, verify, or book them — especially offline.**
-
-## 💡 Our Solution
-
-GramLink solves this by creating a **simple, village-first digital marketplace** that connects resource owners with farmers who need them — designed to work even with weak internet.
-
-| Problem | How GramLink Solves It |
+| Focus | Implementation |
 |---|---|
-| Farmers can't find nearby equipment when needed | Farmers search resources by village and type, and see real-time availability |
-| Providers' idle equipment stays unused | Providers list tractors, tankers, labour, and equipment in minutes and receive booking requests directly |
-| Bookings made for days when the resource isn't available | **Availability Calendar** — providers set their available days; the system blocks bookings on unavailable days with double validation (frontend + backend) |
-| Past bookings block the resource even after the date passes | **Auto-Expire** — once a booking date passes, the booking is automatically marked complete and the resource becomes free again |
-| No trust between strangers | Ratings and reviews after completed bookings build provider reputation |
-| Poor internet in villages | **Offline-First PWA** — bookings made offline are saved locally and auto-sync when connectivity returns |
-| No visibility into village-level supply gaps | **Village Insights** dashboard shows booking demand, resource supply, and shortage alerts so communities can see what resources are missing |
+| Rural connectivity | Service-worker caching and IndexedDB-based pending booking storage |
+| Booking correctness | Available-day validation on both frontend and backend |
+| Local discovery | Village and resource-type filtering |
+| Provider workflows | Listing management, availability settings, and booking decisions |
+| Community insights | Demand, supply, and shortage visualisations |
+| Lightweight frontend | HTML, CSS, and vanilla JavaScript |
 
-### How It Works
+## The Problem
+
+Resource sharing often depends on informal conversations and local contacts. This creates several challenges:
+
+- Farmers may not know which resources are available nearby.
+- Providers may struggle to reach people outside their immediate network.
+- Booking requests may be made for unavailable dates.
+- Users may lose progress when connectivity is interrupted.
+- Communities may lack a consolidated view of resource shortages.
+
+GramLink focuses on improving local coordination rather than requiring every farmer to own expensive equipment.
+
+## Features
+
+### Resource Discovery and Listings
+
+- Browse tractors, tankers, transport, equipment, and labour services.
+- Filter resources by village and type.
+- View listing details and availability when online.
+- Create and manage provider listings.
+
+### Availability-Aware Bookings
+
+- Providers define available days.
+- Frontend checks guide date selection.
+- Backend validation checks submitted booking dates.
+- Providers accept or reject booking requests.
+- Farmers track booking status and cancellations.
+- Past bookings are updated according to the application's date-based rules.
+
+### Offline Booking Support
+
+- Service workers cache application assets.
+- IndexedDB stores booking requests created offline.
+- Pending requests are submitted when connectivity returns.
+- The backend validates synchronized requests before saving them.
+
+> An offline request is not a confirmed booking. Availability and authentication must be validated when the request reaches the server.
+
+### Accounts and Community Feedback
+
+- Registration and JWT-based login.
+- Farmer and provider roles.
+- Protected resource and booking operations.
+- In-app booking notifications.
+- Ratings and reviews after completed bookings.
+
+### Village Insights
+
+- Booking-demand summaries.
+- Resource-supply summaries.
+- Shortage indicators.
+- Chart.js-based visualisations.
+
+### Responsive Interface
+
+- Mobile and desktop layouts.
+- Browser-based resource discovery and booking management.
+
+## User Journey
 
 ```text
-Provider lists a tractor and sets available days (e.g., Mon–Sat)
-        ↓
-Farmer searches by village and finds the tractor
-        ↓
-Farmer selects an available date and sends a booking request
-        ↓
-Provider accepts or rejects → farmer gets notified
-        ↓
-After completion, farmer rates the provider
-        ↓
-Past bookings auto-expire, keeping the resource available for others
+Provider lists a resource and defines available days
+                         ↓
+Farmer searches by village and resource type
+                         ↓
+Farmer selects a date and requests a booking
+                         ↓
+Backend validates authentication and booking details
+                         ↓
+Provider accepts or rejects the request
+                         ↓
+Farmer tracks the status through in-app notifications
+                         ↓
+After completion, the farmer can submit a review
 ```
 
-By digitising the informal rental network that already exists between farmers, GramLink makes it **visible, reliable, and accessible** — without requiring expensive machinery ownership or constant internet connectivity.
+## Architecture
 
+GramLink follows a client-server architecture with browser-side offline storage, an Express REST API, and MongoDB Atlas.
 
-## ✨ Features
-
-- 🔐 **User Authentication** — Secure JWT-based login/register (farmer & provider roles)
-- 🚜 **Resource Listings** — Add and manage tractors, tankers, vehicles, labour, and equipment
-- 📅 **Availability Calendar** — Providers set their available days; farmers can't book on unavailable days
-- ⏰ **Smart Booking Validation** — Double validation on both frontend and backend (available-day check)
-- 🔄 **Auto-Expire Bookings** — Past bookings are automatically marked complete, freeing the resource
-- 🔔 **In-App Notifications** — Alerts for booking requests, status updates, and cancellations
-- ⭐ **Ratings & Reviews** — Rate providers after completed bookings
-- 📊 **Village Insights** — Panchayat-level analytics: booking demand, resource supply, and shortage alerts
-- 📶 **Offline-First PWA** — Save bookings offline and auto-sync when back online
-- 📱 **Responsive Design** — Smooth experience on both mobile and desktop
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript, PWA (Service Worker) |
-| **Backend** | Node.js, Express.js |
-| **Database** | MongoDB Atlas (Mongoose ODM) |
-| **Authentication** | JWT (JSON Web Tokens) |
-| **Charts** | Chart.js |
-| **Deployment** | Render (backend) + Vercel (frontend) |
-
-
-## 🏗️ Architecture
-
-GramLink follows a simple client-server architecture with an offline-first PWA frontend, a REST API backend, and MongoDB Atlas as the database.
+Offline requests always synchronize through the backend API. The browser does not write directly to MongoDB.
 
 <div align="center">
-  
+
 ```text
-┌──────────────────────┐            ┌──────────────────────┐
-│   Frontend (PWA)     │            │   Backend (Render)   │
-│                      │            │                      │
-│  HTML / CSS / JS     │   HTTPS    │   Express REST API   │
-│  Service Worker      │ ─────────> │   JWT Middleware     │
-│  IndexedDB           │            │                      │
-└──────────┬───────────┘            └──────────┬───────────┘
-           │                                   │
-           │ offline:                          │
-           │ save locally                      │
-           ▼                                   ▼
-┌──────────────────────┐            ┌──────────────────────┐
-│   Local Storage      │  auto-sync │   MongoDB Atlas      │
-│   (IndexedDB)        │ ─────────> │   (Database)         │
-└──────────────────────┘            └──────────────────────┘
+┌────────────────────────────────────────┐
+│             Frontend PWA               │
+│                                        │
+│          HTML / CSS / JavaScript       │
+│                                        │
+│  Service Worker ──► Cached Assets       │
+│  IndexedDB ──────► Pending Requests     │
+└───────────────────┬────────────────────┘
+                    │
+                    │ API requests
+                    │ Online operations / offline sync
+                    ▼
+┌────────────────────────────────────────┐
+│            Express REST API            │
+│                                        │
+│           JWT Authentication           │
+│           Request Validation           │
+│           Booking Business Rules       │
+└───────────────────┬────────────────────┘
+                    │
+                    │ Mongoose
+                    ▼
+┌────────────────────────────────────────┐
+│             MongoDB Atlas              │
+│                                        │
+│       Application Data Persistence     │
+└────────────────────────────────────────┘
 ```
+
 </div>
 
-### Request Flow
+### Online Request Flow
 
-1. The user sends a request from the browser (login, search, booking).
-2. If online, the request goes to the Express API.
-3. The JWT middleware verifies the request.
-4. The API reads/writes data from MongoDB Atlas.
-5. If offline, the booking is saved in IndexedDB (local storage).
-6. When the internet comes back, pending bookings are automatically synced.
+1. The frontend sends a request to the Express API.
+2. Protected routes verify the user's JWT.
+3. The backend validates the request and applies business rules.
+4. Mongoose reads or writes data in MongoDB Atlas.
+5. The frontend displays the result.
 
+### Offline Booking Flow
 
+1. A booking request is created without connectivity.
+2. The request is stored in IndexedDB as pending.
+3. Connectivity returns and synchronization is attempted.
+4. The backend validates authentication and current booking conditions.
+5. The frontend updates the local request state based on the response.
 
-## 🚀 Getting Started
+## Engineering Decisions
+
+| Decision | Purpose |
+|---|---|
+| Vanilla JavaScript frontend | Keep the interface framework-free and browser-based |
+| Service-worker asset caching | Support access to cached application assets during connectivity interruptions |
+| IndexedDB for pending requests | Persist structured booking data locally |
+| Backend booking validation | Validate requests independently of frontend checks |
+| API-mediated synchronization | Apply authentication and business rules to offline submissions |
+| Separate browser and server storage | Distinguish locally pending requests from server-persisted bookings |
+
+## Offline Capabilities and Boundaries
+
+Offline-first does not mean every operation works without internet.
+
+| Capability | Behaviour |
+|---|---|
+| Load previously cached application assets | Available when the required assets have been cached |
+| Create an offline booking request | Stored locally in IndexedDB |
+| Submit a pending request | Requires connectivity and valid authentication |
+| View up-to-date resource availability | Requires current server data |
+| Receive provider decisions | Requires a server connection |
+| Register or log in | Requires connectivity |
+| View current village analytics | Requires current server data |
+
+### Important Limitations
+
+- Resource availability can change while a user is offline.
+- Offline requests remain pending until processed by the backend.
+- An expired session may require login before synchronization can succeed.
+- Clearing browser site data may remove unsynchronized requests.
+- In-app notifications are not browser push notifications.
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| Data Modelling | Mongoose |
+| Authentication | JSON Web Tokens |
+| Offline Support | Service Worker, Cache API, IndexedDB |
+| Visualisation | Chart.js |
+| Deployment Targets | Vercel frontend, Render backend |
+
+## Local Setup
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+
-- [MongoDB Atlas](https://www.mongodb.com/atlas) account (free tier)
-- Git
+- Node.js and npm compatible with the backend dependencies.
+- MongoDB Atlas database and connection string.
+- Git.
+- A local HTTP server such as VS Code Live Server.
 
-### Installation
+### 1. Clone the Repository
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/YOUR-USERNAME/gram-link.git
-   cd gram-link
-   ```
+Replace `<REPOSITORY_URL>` with the actual repository clone URL.
 
-2. **Backend setup**
-   ```bash
-   cd backend
-   npm install
-   ```
+```bash
+git clone <REPOSITORY_URL> gram-link
+cd gram-link
+```
 
-3. **Environment variables**
-   
-   Create a `.env` file in the `backend/` folder:
-   ```env
-   MONGODB_URI=your_mongodb_atlas_connection_string
-   JWT_SECRET=your_secret_key
-   PORT=5000
-   ```
+### 2. Install Backend Dependencies
 
-4. **Start the backend**
-   ```bash
-   npm start
-   ```
-   The server will run at: `http://localhost:5000`
+```bash
+cd backend
+npm install
+```
 
-5. **Open the frontend**
-   
-   Open `frontend/index.html` in your browser (or use the Live Server extension).
+### 3. Set Environment Variables
 
-## 📁 Project Structure
+Create `backend/.env`:
+
+```env
+MONGODB_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=replace_with_a_strong_random_secret
+PORT=5000
+```
+
+The variable names must match the backend configuration.
+
+Do not commit database credentials, JWT secrets, or real `.env` files.
+
+### 4. Start the API
+
+From `backend/`:
+
+```bash
+npm start
+```
+
+Default local API address:
+
+```text
+http://localhost:5000
+```
+
+### 5. Configure and Serve the Frontend
+
+Ensure the frontend API configuration points to:
+
+```text
+http://localhost:5000
+```
+
+Serve the repository root using Live Server or another local HTTP server.
+
+Example:
+
+```text
+http://localhost:5500/frontend/index.html
+```
+
+If your server uses `frontend/` as its root directory, open:
+
+```text
+http://localhost:5500/index.html
+```
+
+Keep the hostname consistent during authentication testing. Avoid switching between `localhost` and `127.0.0.1`.
+
+### 6. Try the Main Workflow
+
+1. Create a provider account.
+2. Add a resource and configure its available days.
+3. Sign in with a farmer account.
+4. Find the resource and request an available date.
+5. Use the provider account to accept or reject the request.
+6. Check the farmer's booking status and notifications.
+
+## Testing Offline Behaviour
+
+1. Start the frontend and backend.
+2. Visit the application online so assets can be cached.
+3. Sign in and open the relevant booking interface.
+4. Use browser DevTools to simulate an offline connection.
+5. Create a booking request.
+6. Inspect IndexedDB to confirm the pending request was saved.
+7. Restore connectivity.
+8. Verify that synchronization reaches the API.
+9. Confirm the resulting booking and local request state.
+
+Additional cases to verify:
+
+- An expired login session during synchronization.
+- A resource that becomes unavailable before synchronization.
+- Repeated reconnections without duplicate booking creation.
+- Failed requests remaining recoverable rather than being silently discarded.
+
+These are verification scenarios, not a claim of automated test coverage.
+
+## Project Structure
 
 ```text
 gram-link/
 ├── backend/
-│   ├── server.js           # Express app entry point
+│   ├── server.js           # Express application
 │   ├── config/
-│   │   └── db.js           # MongoDB connection
-│   ├── models/             # Mongoose schemas
+│   │   └── db.js           # Database connection
+│   ├── models/             # Mongoose models
 │   ├── routes/             # API routes
-│   └── middleware/         # Auth middleware
+│   ├── middleware/         # Authentication middleware
+│   └── package.json
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   ├── manifest.json       # PWA manifest
 │   ├── sw.js               # Service worker
-│   └── js/                 # Frontend logic
-└── .gitignore
+│   └── js/
+│       └── offlineDb.js    # IndexedDB utilities
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
 
-## 🔌 API Endpoints
+Simplified structure; additional pages and scripts implement individual workflows.
 
-| Method | Endpoint | Description |
+## API Reference
+
+All paths are relative to the backend base URL.
+
+### Authentication
+
+| Method | Endpoint | Purpose |
 |---|---|---|
 | `POST` | `/api/auth/register` | Register a user |
-| `POST` | `/api/auth/login` | Log in a user |
-| `GET` | `/api/resources` | Get all resources (with filters) |
-| `POST` | `/api/resources` | Add a new resource (auth) |
-| `PUT` | `/api/resources/:id` | Update a resource (auth) |
-| `POST` | `/api/bookings` | Create a booking request (auth) |
-| `GET` | `/api/bookings/my-bookings` | Get my bookings (auth) |
-| `PATCH` | `/api/bookings/:id/status` | Provider updates booking status (auth) |
-| `GET` | `/api/notifications` | Get notifications (auth) |
-| `GET` | `/api/analytics` | Village insights (auth) |
+| `POST` | `/api/auth/login` | Authenticate a user |
 
-## 🗺️ Roadmap
+### Resources
 
-- [x] Resource availability calendar
-- [x] Auto-expire past bookings
-- [x] Village analytics dashboard
-- [x] Offline booking sync
-- [x] Push notifications
-- [ ] Time slots (custom time per day)
-- [ ] Calendar view (visual month picker)
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/resources` | Browse and filter resources |
+| `POST` | `/api/resources` | Create a resource listing |
+| `PUT` | `/api/resources/:id` | Update a resource listing |
+
+### Bookings
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/bookings` | Submit a booking request |
+| `GET` | `/api/bookings/my-bookings` | Retrieve the user's bookings |
+| `PATCH` | `/api/bookings/:id/status` | Update booking status |
+
+### Notifications and Insights
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/notifications` | Retrieve user notifications |
+| `GET` | `/api/analytics` | Retrieve village insights |
+
+Protected operations require authentication and the role or ownership permissions enforced by the backend.
+
+## Deployment
+
+The frontend and backend can be deployed separately.
+
+| Component | Target |
+|---|---|
+| Static frontend | Vercel |
+| Express API | Render |
+| Database | MongoDB Atlas |
+
+Before deployment:
+
+- Configure backend environment variables.
+- Point frontend requests to the deployed API.
+- Configure permitted frontend origins.
+- Verify authentication across the deployed frontend and backend.
+- Verify service-worker scope, manifest paths, and cached asset URLs.
+- Test booking synchronization on the deployed application.
+
+## Roadmap
+
+- [ ] Custom booking time slots
+- [ ] Visual month-picker calendar
+- [ ] Browser push notifications
 - [ ] Payment integration
 
-## 🤝 Contributing
+## Contributing
 
-1. Fork the project
-2. Create your branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'feat: add AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Contributions, bug reports, and suggestions are welcome.
 
-## 📄 License
+1. Fork the repository.
+2. Create a feature branch:
 
-Distributed under the MIT License. See the [LICENSE](LICENSE) file for details.
+   ```bash
+   git checkout -b feature/your-feature
+   ```
 
+3. Implement and test your changes.
+4. Commit your work:
 
-## 👤 Author
+   ```bash
+   git commit -m "feat: describe your change"
+   ```
 
-**Madhavi Solanki** — [GitHub](https://github.com/madhavisolanki-ui)
+5. Push the branch:
+
+   ```bash
+   git push origin feature/your-feature
+   ```
+
+6. Open a pull request explaining the change and how it was tested.
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
 <div align="center">
-  <b>🌾 GramLink — Connecting Villages, Empowering Farmers</b>
+
+  <h3>🌾 Connecting Villages, Empowering Farmers</h3>
+
+  <p>Built with purpose by <a href="https://github.com/madhavisolanki-ui">Madhavi Solanki</a></p>
+
+  <p>Making local resources easier to discover, share, and access—even when connectivity is limited.</p>
+
+  <p>⭐ If you find GramLink useful, consider giving this repository a star.</p>
+
 </div>
