@@ -14,8 +14,7 @@ loginForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  message.style.color = "#475569";
-  message.textContent = "Login ho raha hai...";
+  message.textContent = "";
 
   try {
     const response = await fetch(
