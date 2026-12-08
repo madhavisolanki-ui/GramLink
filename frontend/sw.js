@@ -1,4 +1,4 @@
-const CACHE_NAME = "gramlink-v8";
+const CACHE_NAME = "gramlink-v10";
 
 
 const OFFLINE_URLS = [
@@ -22,6 +22,7 @@ const OFFLINE_URLS = [
   "./js/offlineDb.js",
   "./js/offlineSync.js",
   "./js/notifications.js",
+  "./icons/favicon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./manifest.json"

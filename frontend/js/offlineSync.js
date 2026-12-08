@@ -1,4 +1,4 @@
-const SYNC_API_URL = "http://localhost:5000";
+const SYNC_API_URL = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:" ? "http://localhost:5000" : "");
 
 const syncToken = localStorage.getItem("gramlinkToken");
 

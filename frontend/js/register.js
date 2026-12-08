@@ -24,8 +24,14 @@ registerForm.addEventListener("submit", async (event) => {
   message.textContent = "Registration ho rahi hai...";
 
   try {
+    const API_BASE =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.protocol === "file:"
+        ? "http://localhost:5000"
+        : "";
     const response = await fetch(
-      "http://localhost:5000/api/auth/register",
+      `${API_BASE}/api/auth/register`,
       {
         method: "POST",
         headers: {

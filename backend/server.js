@@ -22,11 +22,20 @@ const analyticsRoutes = require("./routes/analyticsRoutes");
 const app = express();
 
 
-connectDB();
-
-
 app.use(cors());
 app.use(express.json());
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Database connection failed"
+    });
+  }
+});
 
 
 // Route check — agar koi route file undefined hai to clear error dega
@@ -62,6 +71,13 @@ app.get("/", (req, res) => {
 });
 
 
+app.get("/api", (req, res) => {
+  res.json({
+    success: true,
+    message: "GramLink API is running"
+  });
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/resources", resourceRoutes);
 app.use("/api/bookings", bookingRoutes);
@@ -72,6 +88,11 @@ app.use("/api/reviews", reviewRoutes);
 const PORT = process.env.PORT || 5000;
 
 
-app.listen(PORT, () => {
-  console.log(`GramLink server running on port ${PORT}`);
-});
+if (!process.env.VERCEL) {
+  connectDB();
+  app.listen(PORT, () => {
+    console.log(`GramLink server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;
