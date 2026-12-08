@@ -26,6 +26,7 @@
         <input
           type="text"
           id="name"
+          autocomplete="name"
           placeholder="Enter your full name"
           required
         />
@@ -34,6 +35,7 @@
         <input
           type="tel"
           id="phone"
+          autocomplete="tel"
           placeholder="9876543210"
           maxlength="10"
           required
@@ -43,16 +45,56 @@
         <input
           type="email"
           id="email"
+          autocomplete="email"
           placeholder="example@gmail.com"
         />
 
         <label for="password">Password</label>
-        <input
-          type="password"
-          id="password"
-          placeholder="Password banayein"
-          required
-        />
+        <div class="password-input-wrap">
+          <input
+            type="password"
+            id="password"
+            autocomplete="new-password"
+            minlength="8"
+            placeholder="Create a strong password"
+            required
+          />
+          <button
+            type="button"
+            id="togglePasswordBtn"
+            class="password-toggle-btn"
+            aria-label="Show password"
+          >
+            <svg class="eye-icon eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="eye-icon eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+        <div id="passwordSuggestBox" class="password-suggest-box" hidden>
+          <span class="password-suggest-label">Suggested:</span>
+          <code id="suggestedPasswordText" class="password-suggest-code"></code>
+          <div class="password-suggest-actions">
+            <button type="button" id="useSuggestedPasswordBtn" class="password-use-btn">
+              Use
+            </button>
+            <button type="button" id="refreshSuggestedPasswordBtn" class="password-refresh-btn" title="Generate another password">
+              ↻
+            </button>
+          </div>
+        </div>
+        <ul id="passwordRules" class="password-rules" aria-live="polite">
+          <li id="ruleLength" class="rule-item">At least 8 characters</li>
+          <li id="ruleUpper" class="rule-item">One uppercase letter (A–Z)</li>
+          <li id="ruleLower" class="rule-item">One lowercase letter (a–z)</li>
+          <li id="ruleNumber" class="rule-item">One number (0–9)</li>
+          <li id="ruleSpecial" class="rule-item">One special character (@#$%&amp;*!)</li>
+        </ul>
 
         <label for="role">Role</label>
         <select id="role" required>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "gramlink-v10";
+const CACHE_NAME = "gramlink-v13";
 
 
 const OFFLINE_URLS = [

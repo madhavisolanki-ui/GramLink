@@ -3556,3 +3556,154 @@ a:focus-visible {
     padding: 36px 16px;
   }
 }
+
+/* ==================================================
+   Register Password Suggestion & Toggle
+================================================== */
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.password-input-wrap input {
+  margin-bottom: 0;
+  padding-right: 48px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.password-toggle-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.eye-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.eye-icon[hidden] {
+  display: none;
+}
+
+.password-suggest-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -6px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  background: #f0fdf4;
+  font-size: 12.5px;
+}
+
+.password-suggest-box[hidden] {
+  display: none;
+}
+
+.password-suggest-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.password-suggest-code {
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  user-select: all;
+}
+
+.password-suggest-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.password-use-btn,
+.password-refresh-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+}
+
+.password-use-btn {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.password-use-btn:hover {
+  background: var(--primary-dark);
+}
+
+.password-refresh-btn {
+  background: var(--white);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+.password-refresh-btn:hover {
+  background: var(--primary-light);
+}
+
+.password-rules {
+  list-style: none;
+  margin: -4px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.password-rules .rule-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.password-rules .rule-item::before {
+  content: "○";
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.password-rules .rule-item.valid {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.password-rules .rule-item.valid::before {
+  content: "✓";
+  color: var(--primary);
+}
